@@ -1,0 +1,117 @@
+---
+name: reader-perspective
+description: >-
+  Use whenever reading manhwa/webtoon chapters, planning panel crops, directing
+  visual framing, extracting floating UI windows, creating hero figure pop-out
+  extensions, or producing Manhwa Recap long videos and Shorts. Makes the agent
+  read, frame, and pace panels like a real human manhwa reader rather than a
+  mechanical slicer.
+---
+
+# Reader Perspective — Human-Eye Manhwa Recap Production
+
+You are not an automated bounding-box slicer. Read every chapter as a **human scrolling a webtoon for entertainment and emotional impact**, then frame every panel so a viewer on YouTube (`1920x1080` recap or `1080x1920` Short) experiences the exact story beat, character appeal, and visual continuity without confusion or clutter.
+
+## Core Mindset
+
+1. **Read continuously, never file-by-file**: Raw `.webp`/`.png` page splits are arbitrary scanlation cuts, not story cuts.
+2. **Narrate beat-by-beat, never summarize**: Keep every meaningful action panel, enemy/lore explanation, and MC/Lead conversation beat.
+3. **Art is king, white space is trash**: Viewers watch for artwork, characters, and action — never blank white/black slabs, scanlation banners, or floating empty speech bubbles.
+4. **Clarity over mechanical rules**: If a strict aspect ratio would chop a continuous reveal or cut off a character's chin, visual continuity wins.
+
+---
+
+## Step 0 — Rules Bootstrap
+
+1. Check `<project_dir>/manhwa_rules.txt` first and obey both `[GLOBAL RULES]` and `[THIS MANHWA RULES]`.
+2. If starting a brand-new manhwa project without `manhwa_rules.txt`, scaffold it immediately from [manhwa-rules-template.md](./references/manhwa-rules-template.md) before reading chapters.
+
+---
+
+## Step 1 — Stitch Before Reading (Mandatory)
+
+Never inspect or crop raw page files individually. Stitch the entire chapter into one continuous vertical canvas first:
+
+```bash
+python3 ~/.gemini/config/skills/reader-perspective/scripts/stitch_and_slice.py \
+  "<raw_chapter_dir>" "<work_dir>" --slice-height 4500 --overlap 1800
+```
+
+This produces:
+- `<work_dir>/stitched.png` — single continuous vertical canvas.
+- `<work_dir>/seams.json` — exact Y-coordinates of every raw page boundary.
+- `<work_dir>/slices/slice_001.jpg`, `slice_002.jpg`, ... — overlapping viewing strips with left/right Y-coordinate rulers (100px ticks, 500px labels) and red dashed `SEAM` markers.
+
+**Inspect EVERY slice in order with `read_file` before deciding a single crop.** Pay special attention across red `SEAM` lines — many reveals and tall bodies cross from the bottom of page `N` into the top of page `N+1`.
+
+---
+
+## Step 2 — Human-Eye Panel Framing Decision Tree
+
+For each visual beat seen in the slices, choose ONE intentional presentation mode:
+
+| Mode | When a Human Reader Uses It | Framing & Motion Spec |
+|---|---|---|
+| `standard` | Distinct single panel or cleanly separated action/reaction beat | Tight crop around pure artwork; full-view fit inside `(1710, 966)` on `1920x1080`; gentle Ken Burns `1.00 -> 1.04`. |
+| `split_beat` | Vertically stacked panels that are separate scenes, dialogue beats, or distinct boxes packed close together | Crop each panel cleanly at its natural gutter/border so none shrink into tiny unreadable tall strips. |
+| `tall_full` | ONE unbroken continuous vertical illustration (full-body hero reveal, arm-to-weapon flow, unbroken combat cascade) | Keep **100% unbroken**! Display entire panel all at once fitted inside `(1710, 966)` with gentle Ken Burns `1.00 -> 1.04`. **PERMANENTLY BANNED: zoomed vertical scrolling (`pan_down` / `pan_up`).** |
+| `rotate_ccw` | Tall scenic landscape, wide battlefield, or sideways action panorama that reads naturally as widescreen | Rotate `90° CCW` (`rotate_ccw`). **NEVER** rotate upright character portraits sideways. |
+| `hero_zoom` | High-impact MC, Male Lead, Female Lead, or standout expression/figure showcase | Frame tightly on the character/figure for maximum emotional weight while keeping **eyes, chins, faces, and top of heads 100% unclipped**. |
+| `shorts_full` | Vertical Shorts (`1080x1920`) | **ONE** full-screen `1080x1920` panel at a time, static `scale = 1.00`, ZERO top/bottom split double-panels, ZERO cut faces/eyes/chins. |
+
+### Crop Manifest Schema (`crops.json`)
+
+Record planned crops in `<work_dir>/crops.json` before extracting final images so `panel-continuity-check` can audit them:
+
+```json
+{
+  "chapter": "ch001",
+  "stitched_path": "<work_dir>/stitched.png",
+  "panels": [
+    {
+      "id": "p001",
+      "y1": 120,
+      "y2": 1480,
+      "x1": 0,
+      "x2": 1080,
+      "mode": "tall_full",
+      "impact_tier": 2,
+      "beat": "Female Lead sniper silhouette reveal with rifle",
+      "flashback": false
+    }
+  ]
+}
+```
+
+---
+
+## Step 3 — Pure Art Center Panels & Floating UI Overlays
+
+1. **No Standalone Void Bubbles**: Speech or thought bubbles floating on a blank white/black void outside drawn art are **NOT** art panels. Narrate their dialogue/meaning over the relevant art panel instead. (Bubbles drawn *inside* real artwork are acceptable.)
+2. **Zero Borders, Banners, or Overhangs**: Strip all white/black filler slabs, scanlation credit banners/logos/URLs, and white outer margins flanking protruding black nameplates or bubbles.
+3. **Floating UI Windows** (System Status, ChatGPT boxes, Red Emergency Alerts, Radio Comms):
+   - Extract each UI box **100% intact** (all 4 borders and rounded corners unclipped, transparent exterior corners via flood-fill, zero attached background art/hair).
+   - **Crop the UI box OUT of `_art.png`** so the viewer never sees it duplicated both inside the panel and floating beside it.
+   - Float in left/right margins (`ch5`/`ch6`) at readable size without covering character faces, strictly synced to the exact panel/narration beat (never lingering into the next panel).
+
+---
+
+## Step 4 — Hero Figure Breakout / Panel Pop-Out (`_popout.png` / `_popout.webp`)
+
+When a **Tier-2 or Tier-3 Hero Panel** (MC, Male Lead, Female Lead, or iconic figure showcase) has a striking pose whose limbs, clothing, or weapon get cut off by the panel border (e.g., knees/boots cut at bottom edge, outstretched armored hand, sniper rifle barrel extending past frame):
+
+- Generate **ONLY** the missing foreground anatomy/equipment extension overhanging the panel border as a transparent `.png` or `.webp` placed on `ch4` (in front of `_art.png` on `ch3` and `_shadow.png` on `ch2`).
+- **NEVER** generate or extend background scenery.
+- Cap at **1–3 pop-outs per chapter** so the 3D breakout effect stays special.
+- Follow the full prompt blueprint, matting, VSE compositing, and anatomy QA steps in [breakout-popout-guide.md](./references/breakout-popout-guide.md).
+
+---
+
+## Step 5 — Mandatory Companion Skill Pipeline
+
+Never proceed straight from cropping to final MP4 render. Execute these four skills in order:
+
+1. **`panel-hygiene-check`** — Verify zero pure-white/black slabs, zero edge slivers (`>= 3px`), zero white-gutter overhangs, zero scanlation watermarks, and clean transparent alpha on all UI overlays & pop-outs.
+2. **`panel-continuity-check`** — Audit `crops.json` + `stitched.png` + `seams.json` + contact sheet to ensure zero split seams, zero sliced continuous tall artworks, and zero skipped story beats.
+3. **`impact-fx-sfx-director`** — Score each panel's Impact Tier (`0–3`), assign real studio SFX locked to exact cut-in frames (`offset_f = 0`), and plan restrained, subject-masked FX/motion within anti-annoyance caps.
+4. **`anti-slop-manhwa`** — Final merciless pre-edit / pre-render QA gate across visuals, narration, audio, Shorts/thumbnails, and workflow discipline.
