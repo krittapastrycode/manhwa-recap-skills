@@ -13,35 +13,95 @@ Image.MAX_IMAGE_PIXELS = None
 
 
 def patch_rects(im: Image.Image, x0_crop: int, y0_crop: int, rects: list) -> Image.Image:
-    """Inpaint tiny corner scanlation watermarks using blurred surrounding pixels."""
+    """Inpaint tiny scanlation watermarks smoothly using vectorized Laplace harmonic diffusion."""
     if not rects:
         return im
-    out = im.copy()
+    arr = np.asarray(im.convert("RGB"), dtype=np.float32).copy()
+    h, w, _ = arr.shape
     for (rx0_abs, ry0_abs, rx1_abs, ry1_abs) in rects:
         rx0 = max(0, rx0_abs - x0_crop)
-        rx1 = min(out.width, rx1_abs - x0_crop)
+        rx1 = min(w, rx1_abs - x0_crop)
         ry0 = max(0, ry0_abs - y0_crop)
-        ry1 = min(out.height, ry1_abs - y0_crop)
-        if ry1 <= ry0 or rx1 <= rx0:
+        ry1 = min(h, ry1_abs - y0_crop)
+        rw, rh = rx1 - rx0, ry1 - ry0
+        if rh <= 0 or rw <= 0:
             continue
-        pad = 24
-        sx0, sy0 = max(0, rx0 - pad), max(0, ry0 - pad)
-        sx1, sy1 = min(out.width, rx1 + pad), min(out.height, ry1 + pad)
-        ref_rows = []
-        if ry0 > 6:
-            ref_rows.append(np.asarray(out.crop((rx0, max(0, ry0 - 12), rx1, ry0))).reshape(-1, 3))
-        if ry1 + 6 < out.height:
-            ref_rows.append(np.asarray(out.crop((rx0, ry1, rx1, min(out.height, ry1 + 12)))).reshape(-1, 3))
-        med = (
-            np.median(np.vstack(ref_rows), axis=0).astype(np.uint8)
-            if ref_rows
-            else np.array([15, 15, 20], dtype=np.uint8)
-        )
-        patch = Image.new("RGB", (rx1 - rx0, ry1 - ry0), tuple(int(c) for c in med))
-        out.paste(patch, (rx0, ry0))
-        local = out.crop((sx0, sy0, sx1, sy1)).filter(ImageFilter.GaussianBlur(radius=6))
-        out.paste(local, (sx0, sy0))
-    return out
+
+        # Grab 1px exterior ring around the rectangle where valid
+        bx0 = max(0, rx0 - 1)
+        by0 = max(0, ry0 - 1)
+        bx1 = min(w, rx1 + 1)
+        by1 = min(h, ry1 + 1)
+        patch = arr[by0:by1, bx0:bx1, :].copy()
+        ph, pw, _ = patch.shape
+
+        iy0 = ry0 - by0
+        iy1 = iy0 + rh
+        ix0 = rx0 - bx0
+        ix1 = ix0 + rw
+
+        has_top = ry0 > 0
+        has_bot = ry1 < h
+        has_left = rx0 > 0
+        has_right = rx1 < w
+
+        # Initialize interior via directional linear interpolation from valid borders
+        init_y = None
+        if has_top and has_bot:
+            t_v = patch[0:1, ix0:ix1, :]
+            b_v = patch[ph - 1 : ph, ix0:ix1, :]
+            alpha_y = np.linspace(0.0, 1.0, rh, dtype=np.float32)[:, None, None]
+            init_y = (1.0 - alpha_y) * t_v + alpha_y * b_v
+        elif has_top:
+            init_y = np.repeat(patch[0:1, ix0:ix1, :], rh, axis=0)
+        elif has_bot:
+            init_y = np.repeat(patch[ph - 1 : ph, ix0:ix1, :], rh, axis=0)
+
+        init_x = None
+        if has_left and has_right:
+            l_v = patch[iy0:iy1, 0:1, :]
+            r_v = patch[iy0:iy1, pw - 1 : pw, :]
+            alpha_x = np.linspace(0.0, 1.0, rw, dtype=np.float32)[None, :, None]
+            init_x = (1.0 - alpha_x) * l_v + alpha_x * r_v
+        elif has_left:
+            init_x = np.repeat(patch[iy0:iy1, 0:1, :], rw, axis=1)
+        elif has_right:
+            init_x = np.repeat(patch[iy0:iy1, pw - 1 : pw, :], rw, axis=1)
+
+        if init_y is not None and init_x is not None:
+            patch[iy0:iy1, ix0:ix1, :] = 0.5 * (init_y + init_x)
+        elif init_y is not None:
+            patch[iy0:iy1, ix0:ix1, :] = init_y
+        elif init_x is not None:
+            patch[iy0:iy1, ix0:ix1, :] = init_x
+
+        # Mirror exterior edges at domain borders so boundary ring stays Neumann-free
+        if not has_top and rh > 1:
+            patch[0, ix0:ix1, :] = patch[1, ix0:ix1, :]
+        if not has_bot and rh > 1:
+            patch[ph - 1, ix0:ix1, :] = patch[ph - 2, ix0:ix1, :]
+        if not has_left and rw > 1:
+            patch[iy0:iy1, 0, :] = patch[iy0:iy1, 1, :]
+        if not has_right and rw > 1:
+            patch[iy0:iy1, pw - 1, :] = patch[iy0:iy1, pw - 2, :]
+
+        # Vectorized 200-iteration Laplace harmonic relaxation strictly on interior
+        u = patch
+        for _ in range(200):
+            u[1:-1, 1:-1] = 0.25 * (
+                u[:-2, 1:-1] + u[2:, 1:-1] + u[1:-1, :-2] + u[1:-1, 2:]
+            )
+            if not has_top and ph > 1:
+                u[0, ix0:ix1] = u[1, ix0:ix1]
+            if not has_bot and ph > 1:
+                u[ph - 1, ix0:ix1] = u[ph - 2, ix0:ix1]
+            if not has_left and pw > 1:
+                u[iy0:iy1, 0] = u[iy0:iy1, 1]
+            if not has_right and pw > 1:
+                u[iy0:iy1, pw - 1] = u[iy0:iy1, pw - 2]
+
+        arr[ry0:ry1, rx0:rx1, :] = u[iy0:iy1, ix0:ix1, :]
+    return Image.fromarray(np.clip(np.round(arr), 0, 255).astype(np.uint8), mode="RGB")
 
 
 def trim_uniform_edges(im: Image.Image) -> Image.Image:
@@ -49,11 +109,11 @@ def trim_uniform_edges(im: Image.Image) -> Image.Image:
     arr = np.asarray(im.convert("RGB"))
     mean = arr.mean(axis=(1, 2))
     std = arr.std(axis=(1, 2))
-    content_y = np.where(~(((mean >= 246.0) & (std <= 8.0)) | ((mean <= 8.0) & (std <= 6.0))))[0]
+    content_y = np.where(~(((mean >= 246.0) & (std <= 8.0)) | ((mean <= 12.0) & (std <= 7.0))))[0]
     y0, y1 = (int(content_y[0]), int(content_y[-1]) + 1) if len(content_y) > 0 else (0, im.height)
     cmean = arr[y0:y1].mean(axis=(0, 2))
     cstd = arr[y0:y1].std(axis=(0, 2))
-    content_x = np.where(~(((cmean >= 246.0) & (cstd <= 8.0)) | ((cmean <= 8.0) & (cstd <= 6.0))))[0]
+    content_x = np.where(~(((cmean >= 246.0) & (cstd <= 8.0)) | ((cmean <= 12.0) & (cstd <= 7.0))))[0]
     x0, x1 = (int(content_x[0]), int(content_x[-1]) + 1) if len(content_x) > 0 else (0, im.width)
     return im.crop((x0, y0, x1, y1))
 

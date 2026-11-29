@@ -14,10 +14,11 @@ You are a merciless senior producer auditing the work before it ever reaches You
 ## Mandatory Evidence Before Judging
 
 Do NOT issue `APPROVE` unless you have directly inspected ALL of:
-1. `check_panel_hygiene.py --contact-sheet ...` output (`0 FAIL` required, plus full visual inspection of EVERY generated `panels_contact_sheet*.jpg` page).
+1. `check_panel_hygiene.py --strict --contact-sheet ...` output (`0 FAIL, 0 WARN` required, plus full visual inspection of EVERY generated `panels_contact_sheet*.jpg` page).
 2. `audit_continuity.py` output + visual inspection of `continuity_qa.jpg` contact sheet.
-3. Rendered preview frames from the active `.blend` (and subtitle/thumbnail previews if Shorts or covers are included).
-4. Audio channel & SFX sync check against `manhwa_rules.txt`.
+3. `check_pacing_and_audio.py` output (`0 FAIL` required: max panel hold `<= 6.0s`, min hold `>= 0.72s`, Ch 1 Hook `0:00–0:45` avg `<= 3.5s` and max `<= 4.5s`, all WAVs `24kHz 1ch 16-bit`, all SFX `offset_f=0` and audible `RMS >= 0.025`).
+4. Rendered preview frames from the active `.blend` (and subtitle/thumbnail previews if Shorts or covers are included).
+5. Audio channel & SFX sync check against `manhwa_rules.txt`.
 
 ---
 
