@@ -35,15 +35,18 @@ Never inspect or crop raw page files individually. Stitch the entire chapter int
 
 ```bash
 python3 ~/.gemini/config/skills/reader-perspective/scripts/stitch_and_slice.py \
-  "<raw_chapter_dir>" "<work_dir>" --slice-height 4500 --overlap 1800
+  "<raw_chapter_dir>" "<work_dir>" --slice-height 5000 --overlap 1000 --sheet-cols 6 --sheet-slice-w 560
 ```
 
 This produces:
 - `<work_dir>/stitched.png` — single continuous vertical canvas.
 - `<work_dir>/seams.json` — exact Y-coordinates of every raw page boundary.
-- `<work_dir>/slices/slice_001.jpg`, `slice_002.jpg`, ... — overlapping viewing strips with left/right Y-coordinate rulers (100px ticks, 500px labels) and red dashed `SEAM` markers.
+- `<work_dir>/slices/slice_001.jpg`, ... — full-res overlapping viewing strips with left/right Y-coordinate rulers (100px ticks, 500px labels) and red dashed `SEAM` markers.
+- `<work_dir>/read_sheets/sheet_001.jpg`, ... — **6-slice reading contact sheets** (~560px wide per slice, cutting image tokens by >70% vs opening 20+ individual slices).
 
-**Inspect EVERY slice in order with `read_file` before deciding a single crop.** Pay special attention across red `SEAM` lines — many reveals and tall bodies cross from the bottom of page `N` into the top of page `N+1`.
+**Token-Efficient Reading Rule**:
+- Read EVERY `<work_dir>/read_sheets/sheet_*.jpg` in order with `read_file` before deciding crops (zoom into an individual `slices/slice_XXX.jpg` only when inspecting tiny text or an ambiguous seam).
+- For multi-chapter production, delegate **chapter reading + `crops.json` / `plan.json` drafting** to fresh subagents (1–2 chapters per subagent) so heavy slice contact sheets never accumulate inside the coordinator conversation. Pay special attention across red `SEAM` lines — many reveals and tall bodies cross from page `N` into page `N+1`.
 
 ---
 

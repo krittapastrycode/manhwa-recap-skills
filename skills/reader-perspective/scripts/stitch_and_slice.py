@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+Image.MAX_IMAGE_PIXELS = None
 IMAGE_EXTS = {".webp", ".png", ".jpg", ".jpeg"}
 
 
@@ -167,6 +168,63 @@ def render_slices(
     return created
 
 
+def render_read_sheets(
+    slices: list[Path],
+    total_h: int,
+    slice_height: int,
+    overlap: int,
+    out_dir: Path,
+    cols: int = 6,
+    slice_w: int = 560,
+) -> list[Path]:
+    """Pack consecutive vertical slices into horizontal 6-column contact sheets for low-token reading."""
+    sheets_dir = out_dir / "read_sheets"
+    sheets_dir.mkdir(parents=True, exist_ok=True)
+    for old in sheets_dir.glob("sheet_*.jpg"):
+        old.unlink()
+
+    step = max(1, slice_height - overlap)
+    y_starts = list(range(0, total_h, step)) or [0]
+    font = load_font(18)
+    hdr_h, pad = 34, 10
+    sheets: list[Path] = []
+
+    for s_idx in range(0, len(slices), cols):
+        chunk = list(enumerate(slices[s_idx : s_idx + cols], start=s_idx))
+        resized: list[tuple[int, int, int, Image.Image]] = []
+        max_h = 0
+        for g_idx, spath in chunk:
+            y0 = y_starts[g_idx]
+            y1 = min(total_h, y0 + slice_height)
+            with Image.open(spath) as im:
+                rgb = im.convert("RGB")
+                new_h = max(1, round(rgb.height * (slice_w / rgb.width)))
+                scaled = rgb.resize((slice_w, new_h), Image.Resampling.LANCZOS)
+            max_h = max(max_h, new_h)
+            resized.append((g_idx + 1, y0, y1, scaled))
+
+        n_cols = len(resized)
+        canvas_w = pad + n_cols * (slice_w + pad)
+        canvas_h = pad + hdr_h + max_h + pad
+        canvas = Image.new("RGB", (canvas_w, canvas_h), (20, 22, 28))
+        draw = ImageDraw.Draw(canvas)
+
+        for c_idx, (num, y0, y1, sim) in enumerate(resized):
+            x0 = pad + c_idx * (slice_w + pad)
+            y_top = pad
+            draw.rectangle([x0, y_top, x0 + slice_w, y_top + hdr_h], fill=(44, 54, 78))
+            draw.text((x0 + 10, y_top + 7), f"S{num:02d} | y={y0}..{y1}", fill=(255, 232, 110), font=font)
+            canvas.paste(sim, (x0, y_top + hdr_h))
+            sim.close()
+
+        sheet_path = sheets_dir / f"sheet_{len(sheets) + 1:03d}.jpg"
+        canvas.save(sheet_path, format="JPEG", quality=88)
+        sheets.append(sheet_path)
+
+    print(f"READ_SHEETS: {len(sheets)} sheets -> {sheets_dir}")
+    return sheets
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Stitch raw manhwa chapter pages and emit Y-ruled overlapping slices.")
     parser.add_argument("raw_chapter_dir", type=Path, help="Directory containing raw consecutive chapter pages")
@@ -174,6 +232,9 @@ def main() -> int:
     parser.add_argument("--slice-height", type=int, default=4500, help="Vertical height of each viewing slice (default: 4500)")
     parser.add_argument("--overlap", type=int, default=1800, help="Vertical overlap between slices (default: 1800)")
     parser.add_argument("--ruler-width", type=int, default=90, help="Left/right ruler margin width in pixels (default: 90)")
+    parser.add_argument("--sheet-cols", type=int, default=6, help="Slices packed per reading contact sheet (default: 6)")
+    parser.add_argument("--sheet-slice-w", type=int, default=560, help="Scaled slice width in reading contact sheets (default: 560)")
+    parser.add_argument("--no-sheets", action="store_true", help="Skip generating 6-slice reading contact sheets")
     args = parser.parse_args()
 
     if not args.raw_chapter_dir.is_dir():
@@ -200,6 +261,18 @@ def main() -> int:
     )
     stitched.close()
 
+    read_sheets: list[Path] = []
+    if not args.no_sheets and slices:
+        read_sheets = render_read_sheets(
+            slices,
+            seams_data["total_height"],
+            args.slice_height,
+            args.overlap,
+            args.output_dir,
+            cols=args.sheet_cols,
+            slice_w=args.sheet_slice_w,
+        )
+
     print(
         json.dumps(
             {
@@ -208,9 +281,11 @@ def main() -> int:
                 "total_height": seams_data["total_height"],
                 "seams": len(seams_data["seams"]),
                 "slices": len(slices),
+                "read_sheets": len(read_sheets),
                 "stitched_path": str(args.output_dir / "stitched.png"),
                 "seams_path": str(args.output_dir / "seams.json"),
                 "slices_dir": str(args.output_dir / "slices"),
+                "read_sheets_dir": str(args.output_dir / "read_sheets"),
             },
             indent=2,
         )
