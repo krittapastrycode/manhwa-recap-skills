@@ -7,6 +7,7 @@
 - Beat-by-beat third-person narration (NOT a high-level summary) after the cold open; zero frozen static holds `> 6s`.
 - 100% canon-accurate to the source manhwa; never alter plot events or invent details.
 - Consistent character names and lore terminology across all chapters, long recaps, and Shorts.
+- CROSS-CHAPTER SEAM CONTINUITY & RECAP-OVERLAP GUARD (MULTI-AGENT SAFE): Before TTS or chapter approval, inspect the last 3 beats/panels of `Ch N-1` side-by-side with the first 4 beats/panels of `Ch N`. If `Ch N` opens by replaying `Ch N-1`'s ending cliffhanger/flashback, skip/trim duplicate opening beats so events are never narrated twice, and enforce exact `lore_bible.md` / `continuity_ledger.json` naming across every boundary.
 
 2. CROSS-PAGE STITCHING, VISUAL CONTINUITY & TALL-PANEL RULE
 - STITCH BEFORE READING & CROPPING (NEVER READ RAW FILES SEPARATELY): Always stitch ALL consecutive raw `.webp`/`.png` files of a chapter into ONE continuous vertical canvas FIRST (`stitch_and_slice.py`), then read the chapter through overlapping stitched viewing slices before planning crops.
@@ -51,8 +52,9 @@
 - Cover thumbnail embedded at Frames 1–2 (`ch6`); NEVER put `#shorts` in a Short's Title (Description only).
 - High-CTR Thumbnails & Titles (`hook-thumbnail-playbook.md`): bright high-contrast visual readable in `0.5s`, instant status/power contrast, `1–3` neon `#FFEE00` outline words + bold yellow arrow (never covering faces), and `[Setup] + [Shocking Twist]` title with `3–5` ALL CAPS trigger words.
 
-7. MANDATORY VISUAL QA
-- Run `panel-hygiene-check --strict --contact-sheet ...`, `panel-continuity-check`, `impact-fx-sfx-director`, and `anti-slop-manhwa` one chapter at a time; visually inspect EVERY panel on `panels_contact_sheet*.jpg`, `continuity_qa.jpg`, AND rendered Blender preview frames before moving on or rendering MP4.
+7. MANDATORY VISUAL QA & HOOK ARCHIVING
+- Run `panel-hygiene-check --strict --contact-sheet ...`, `panel-continuity-check`, sequential **Cross-Chapter Seam Audit** (`Ch N-1 -> Ch N`), `impact-fx-sfx-director`, and `anti-slop-manhwa` on every chapter; visually inspect EVERY panel on `panels_contact_sheet*.jpg`, `continuity_qa.jpg`, AND rendered Blender preview frames before moving on or rendering MP4.
+- Tag standout `hook_candidates` (`power_flex`, `disrespect_then_flex`, `disguise_reveal`, `romance`) per chapter in `work/hook_candidates.json` for assembling the opening `ch000` cold-open hook after all chapters complete.
 
 
 ================================================================================

@@ -49,6 +49,7 @@ Reject immediately if ANY of these appear:
 - Skipped combat panels, enemy/lore explanations, or MC / Female Lead / Male Lead dialogue scenes.
 - Canon inaccuracy (wrong character names, wrong lore terms, calling ChatGPT "Chat AI" when rules specify `ChatGPT`, misattributing radio speech as System alert).
 - Out-of-order panel progression vs. VO, or cutting away from a panel before its sentence finishes.
+- **Cross-Chapter Repetition / Recap Overlap / Multi-Agent Continuity Drift (`BLOCK`)**: Re-narrating `Ch N-1`'s ending cliffhanger/flashback panels at the start of `Ch N`, overlapping dialogue across chapter boundaries, or inconsistent character/skill spelling between parallel agents.
 
 ### Pass 3 — Audio & SFX Slop (`BLOCK` / `HIGH`)
 - Fake NumPy-synthesized audio instead of real recorded/downloaded studio SFX.

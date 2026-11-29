@@ -50,3 +50,8 @@ Open `<work_dir>/continuity_qa.jpg` with `read_file` and verify every flagged it
    - Confirm any extracted floating UI window (`ch5`/`ch6`) is NOT duplicated inside `pXXX.png` and does NOT linger after its panel cuts away.
 5. **Portrait & Face Integrity**:
    - Check every character crop in `continuity_qa.jpg`: verify eyes, chins, foreheads, and tops of heads are 100% intact (unless an extreme artistic close-up in the original art).
+6. **Cross-Chapter Seam Continuity & Multi-Agent Recap-Overlap Audit (Mandatory Before TTS)**:
+   - Whenever multiple subagents/waves produce chapters in parallel, NEVER synthesize VO or finalize a batch until a sequential **Cross-Chapter Seam Audit** checks every boundary `Ch N-1 -> Ch N`.
+   - Inspect the final 3 beats & closing panel PNGs of `Ch N-1` side-by-side with the opening 4 beats & opening panel PNGs of `Ch N`.
+   - **Flashback / Recap Replay Guard**: Many manhwa chapters re-show the ending cliffhanger of `Ch N-1` in the opening 1–3 panels of `Ch N`. If detected, trim/skip those duplicate opening panels from `Ch N`'s `plan.json` (or bridge smoothly in one short clause without re-narrating the exact same event/dialogue twice).
+   - **Canon & Pronoun Lock**: Enforce exact character, faction, and skill names from `lore_bible.md` + `continuity_ledger.json`, and fix any abrupt/unintroduced pronoun jumps across the seam before TTS.
