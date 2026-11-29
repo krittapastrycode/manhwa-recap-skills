@@ -4,18 +4,22 @@
 
 ---
 
-## 1. Channel Architecture (`1920x1080`, 25fps)
+## 1. Channel Architecture (`1920x1080`, 25fps — `@ainzmanhwa` Kinetic Multi-Panel Engine + FX)
 
 | Channel | Strip / Effect | Purpose |
 |---|---|---|
-| **`ch1`** | Same `pXXX.png` scaled to cover `1920x1080` (`max(1920/w, 1080/h)`) | Full-bleed matching background source |
-| **`ch2`** | Single timeline-long **`ADJUSTMENT`** strip + **`GAUSSIAN_BLUR`** effect strip (`size_x=45, size_y=45`) + **`BRIGHT_CONTRAST`** modifier | Smooth ambient blurred pillars (`~0.55–0.65` vibrant brightness, never murky black) |
-| **`ch3`** | Same `pXXX.png` fitted cleanly inside `(1710, 966)`–`(1760, 1020)` with Ken Burns `1.00 -> 1.04` + **`COMPOSITOR`** Strip Modifier | Crisp foreground panel + real-time soft drop shadow |
-| **`ch4`** | Optional `_popout.png` / subject-masked FX | Hero breakout or Tier 2/3 action focus |
-| **`ch5` / `ch6`** | Floating UI windows | Extracted System/Chat/Alert boxes |
-| **`ch11`** | Narration VO (`.wav`) | Anchor audio track |
+| **`ch1`+`ch2` & `ch3`+`ch4`** | Alternating full-bleed `pXXX.png` (`cover * 1.18`, `color_multiply=0.52`) + `GAUSSIAN_BLUR` (`120px`, `REPLACE`) | Blurred active-panel mirror backdrop with smooth 10-frame crossfade |
+| **`ch5`** | History panel N-2 with `VSE_InactiveMono` (`HueSat` `Saturation=0, Value=0.45` + shadow) | Leftmost monochrome slot in `conveyor_3_strip` cascades |
+| **`ch6`** | History panel N-1 with `VSE_InactiveMono` (glides smoothly left or right/behind over 11f ease-out) | Monochrome continuity card for `conveyor_2_right`, `overlap_left`, `vertical_inset_slash` |
+| **`ch7`** | **Active Full-Color Panel** (`VSE_AinzCard`: crisp `2px #8B5CF6` border + deep drop shadow), alternating zoom & drift | Focal panel (`single_center`, `conveyor_2_right`, `conveyor_3_strip`, `overlap_left`, `floating_tilted`, `vertical_inset_slash`, `full_bleed`) |
+| **`ch8`** | *(Keep strictly EMPTY — generic procedural particles banned)* | Zero procedural particle spam |
+| **`ch9`** | Optional `_popout.png` or localized subject-masked FX (`eye_glint`, `slash_arc`, `magic_fire_glow`, `injury_pulse`) | Pixel-locked to `ch7` transform/rotation keyframes |
+| **`ch10`** | Lower-third title badge (`0:01–0:03.5`) / floating UI overlays | Crisp brand lower-third or System/Chat window |
+| **`ch11`** | Narration VO (`.wav`, Kokoro `am_puck`) | Anchor audio track |
 | **`ch12` / `ch13`** | Real Studio SFX (`.wav`) | Locked to `offset_f = 0` on panel cut-in frame |
 | **`ch14` / `ch15`** | BGM bed (`.mp3` / `.wav`) | Single non-overlapping bed (`vol = 0.037`), 19f crossfades |
+
+*(See [ainzmanhwa-kinetic-layout-guide.md](./ainzmanhwa-kinetic-layout-guide.md) for full 7-layout geometry, cubic ease-out entry curves, and continuous drift rules.)*
 
 ---
 

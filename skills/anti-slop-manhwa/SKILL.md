@@ -44,7 +44,8 @@ Reject immediately if ANY of these appear:
 ### Pass 2 — Storytelling & Pacing Slop (`BLOCK` / `HIGH`)
 - Slow meta intros (*"Today I bring you a brand new story..."*) or dry lore-dump openings lacking an immediate `0:00–0:08` cold-open identity + stakes/contrast hook.
 - Flat textbook summarizing instead of conversational, active beat-by-beat third-person narration.
-- Sluggish `> 5s` panel holds during the opening `0:00–0:45` Hook, or any single static panel frozen on screen for `> 8–10 seconds` in the body when unused adjacent art panels exist for that beat.
+- Sluggish `> 5s` panel holds during the opening `0:00–0:45` Hook, or any single static panel frozen on screen without `@ainzmanhwa` alternating motion/layout shifts (`> 6.0s` cap in body).
+- Monotonous static centered presentation for >3 consecutive beats instead of alternating `conveyor_2_right`, `conveyor_3_strip`, `overlap_left`, `floating_tilted`, `vertical_inset_slash`, and `single_center` with grayscale/dimmed history panels.
 - Skipped combat panels, enemy/lore explanations, or MC / Female Lead / Male Lead dialogue scenes.
 - Canon inaccuracy (wrong character names, wrong lore terms, calling ChatGPT "Chat AI" when rules specify `ChatGPT`, misattributing radio speech as System alert).
 - Out-of-order panel progression vs. VO, or cutting away from a panel before its sentence finishes.

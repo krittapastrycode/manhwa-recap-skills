@@ -31,16 +31,16 @@
 - PANEL-CUT SFX SYNC RULE: Lock every SFX directly to the exact cut-in frame (`panel_start_frame + 0`) of the panel showing that action.
 - Narrator voice: Kokoro `am_puck` (`1.10x` long recap, `1.14x` Shorts), 24kHz mono 16-bit, RMS leveled ~`0.107`.
 
-5. LONG RECAP FORMAT (1920x1080, 25fps H.264 + AAC)
+5. LONG RECAP FORMAT (1920x1080, 25fps H.264 + AAC — `@ainzmanhwa` KINETIC MULTI-PANEL ENGINE + BGM/SFX/FX)
 - NATIVE NON-DESTRUCTIVE VSE PIPELINE (`1 PNG/panel` — zero pre-baked `_soft.jpg` / `_shadow.png` disk bloat):
-  ch1 = duplicate of active `pXXX.png` scaled to cover `1920x1080`, plus a `GAUSSIAN_BLUR` effect strip (`input1` = that ch1 image; tune `size_x`/`size_y` until the BG is smoothly unreadable)
-  ch2 = one `ADJUSTMENT` strip carrying `BRIGHT_CONTRAST` (`bright ≈ -0.25`) so only the BG below dims to `~0.55–0.65` brightness
-  ch3 = crisp center art panel (`pXXX.png`, full-view fit cleanly inside `(1710, 966)`–`(1760, 1020)` with gentle Ken Burns `1.00 -> 1.04`) + native `COMPOSITOR` Drop Shadow Strip Modifier (`node_group` = one reusable blur + offset + alpha-over group)
-  - Blender 5.3 API: `scene.sequence_editor.strips` (not `.sequences`); `new_effect(type='GAUSSIAN_BLUR', input1=<ch1 strip>)` exposes `size_x`/`size_y`; `BRIGHT_CONTRAST` and `COMPOSITOR` are strip modifiers.
-  ch4 = optional hero breakout pop-out (`_popout.png`/`_popout.webp`) or localized subject-masked FX
-  ch5/ch6 = floating UI windows (System/Chat/Alert)
-  ch11 = Narration VO
-  ch12/ch13 = Real studio SFX synced to exact on-screen physical actions
+  ch1+ch2 & ch3+ch4 = alternating active-panel blurred mirror backdrop (`cover * 1.18`, `color_multiply=0.52`, `GAUSSIAN_BLUR 120px`, 10f smooth crossfade)
+  ch5 / ch6 = monochrome dimmed history panel slots (`VSE_InactiveMono`: 100% grayscale + `0.45` brightness + shadow) shifting smoothly left or right/behind
+  ch7 = active full-color panel (`VSE_AinzCard`: `2px #8B5CF6` hairline border + deep drop shadow) using 7 alternating `@ainzmanhwa` layouts (`single_center`, `conveyor_2_right`, `conveyor_3_strip`, `overlap_left`, `floating_tilted`, `vertical_inset_slash`, `full_bleed`), 11f cubic ease-out entry from bottom-right with slight tilt settle, alternating zoom-in/out + perpetual strip drift (never static!)
+  ch8 = EMPTY (generic procedural particle spam banned permanently)
+  ch9 = localized subject-masked FX (`eye_glint`, `slash_arc`, `magic_fire_glow`, `injury_pulse`) or hero `_popout.png` synced to `ch7` keyframes (8–15% max, MC/Heroines/Bosses/Climax only)
+  ch10 = opening lower-third title badge (`0:01–0:03.5`) / floating UI overlays
+  ch11 = Narration VO (`am_puck`)
+  ch12/ch13 = Real studio SFX locked to `offset_f = 0` on panel cut-in frame
   ch14/ch15 = Seamless BGM bed (`vol = 0.037`, zero overlap)
 - Build all chapters sequentially into ONE master `.blend` file with `Video Editing` workspace active, with Blender 5.3 smooth-preview defaults baked in (`se.use_prefetch = True`, `se.use_cache_final = True`, Preview `proxy_render_size = "PROXY_25"`; final 1080p render remains `100%`).
 
