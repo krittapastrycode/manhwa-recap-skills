@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+Image.MAX_IMAGE_PIXELS = None
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
 

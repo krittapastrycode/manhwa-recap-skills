@@ -9,6 +9,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
+Image.MAX_IMAGE_PIXELS = None
+
 
 def patch_rects(im: Image.Image, x0_crop: int, y0_crop: int, rects: list) -> Image.Image:
     """Inpaint tiny corner scanlation watermarks using blurred surrounding pixels."""

@@ -79,3 +79,20 @@ blur = se.strips.new_effect(name="BG_Blur", type="GAUSSIAN_BLUR", channel=2, fra
 blur.size_x = 45.0
 blur.size_y = 45.0
 ```
+
+---
+
+## 4. Blender 5.3 Smooth-Preview Defaults (Bake Before Saving `.blend`)
+
+Real-time `GAUSSIAN_BLUR` + `COMPOSITOR` `VSE_DropShadow` at full 1080p can drop live preview playback to 2–3 fps. Enable background prefetch caching and 25% Preview proxy scaling before saving the `.blend` (final 1080p render resolution stays `100%`):
+
+```python
+se.use_prefetch = True
+se.use_cache_final = True
+for screen in bpy.data.screens:
+    for area in screen.areas:
+        if area.type == "SEQUENCE_EDITOR":
+            for space in area.spaces:
+                if space.type == "SEQUENCE_EDITOR" and space.view_type in {"PREVIEW", "SEQUENCER_PREVIEW"}:
+                    space.proxy_render_size = "PROXY_25"
+```

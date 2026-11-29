@@ -12,11 +12,11 @@
 - STITCH BEFORE READING & CROPPING (NEVER READ RAW FILES SEPARATELY): Always stitch ALL consecutive raw `.webp`/`.png` files of a chapter into ONE continuous vertical canvas FIRST (`stitch_and_slice.py`), then read the chapter through overlapping stitched viewing slices before planning crops.
 - VISUAL CONTINUITY FIRST (NO BLIND SPLITTING OF CONTINUOUS ARTWORKS): NEVER mechanically slice a single continuous tall illustration (full-body reveals, arm-to-weapon pans, unbroken vertical combat cascades) into disconnected crops just to satisfy an aspect-ratio rule.
 - Choose each panel's presentation intentionally by eye:
-  1. **FULL-VIEW FIT ONLY (NO ZOOMED VERTICAL SCROLLING)**: Keep every continuous tall artwork unbroken AND display 100% of the entire panel all at once fitted inside `(1710, 966)` on `1920x1080` with gentle Ken Burns (`1.00 -> 1.04`) — NEVER zoom in and pan vertically (`pan_down`/`pan_up` disabled permanently).
+  1. **FULL-VIEW FIT ONLY (NO ZOOMED VERTICAL SCROLLING & MAX AR `h/w <= 2.2`)**: Display 100% of every panel fitted inside `(1710, 966)` on `1920x1080` with gentle Ken Burns (`1.00 -> 1.04`) — NEVER zoom in and pan vertically (`pan_down`/`pan_up` disabled permanently). NEVER bundle white-gutter-separated panels (`>= 40px` white band) into one PNG, and split any tall art exceeding `h/w > 2.2` at natural beat/visual boundaries so every panel renders `>= 440px` wide on 1080p fit without cutting faces or dialogue.
   2. **90° Horizontal Rotation (`rotate_ccw` / `rotate_cw`)**: For sideways-drawn webtoon spreads, wide scenic landscapes, or wide action panoramas that read naturally as `16:9` horizontal — verify sky/gravity/heads are right-side-up, and never rotate upright character portraits sideways.
   3. **FULL-BLEED IMPACT PANEL**: For a Tier-3 action climax or genuinely wide battle/crowd panel, rotate upright first if needed, then fit edge-to-edge `1920x1080` with ZERO blurred sidebars; keep faces, heads, and SFX text unclipped and cap at 1–2 per chapter.
 - Standalone speech or thought bubbles floating on a blank background outside a drawn art panel are NOT accepted as art panels. (Speech/thought bubbles located *inside* a drawn art panel are acceptable.)
-- Strip all white webtoon gutters, outer padding margins, scanlation banners/logos/URLs, and blank/pure-color slabs (not even a 3px sliver on any edge).
+- Strip all white webtoon gutters, internal horizontal white bands (`>= 40px`), outer padding margins, scanlation banners/logos/corner watermarks, and blank/pure-color slabs (not even a 3px sliver on any edge).
 - WHITE-GUTTER OVERHANG RULE: Strip all white outer webtoon margins flanking protruding black nameplates or speech bubbles so pure art panels have zero white sidebars.
 - HERO POP-OUT EXTENSIONS: Reserve transparent `_popout.png`/`_popout.webp` limb/weapon extensions strictly for 1–3 iconic Tier-2/3 character panels per chapter (ZERO generated background art).
 
@@ -42,7 +42,7 @@
   ch11 = Narration VO
   ch12/ch13 = Real studio SFX synced to exact on-screen physical actions
   ch14/ch15 = Seamless BGM bed (`vol = 0.037`, zero overlap)
-- Build all chapters sequentially into ONE master `.blend` file with `Video Editing` workspace active.
+- Build all chapters sequentially into ONE master `.blend` file with `Video Editing` workspace active, with Blender 5.3 smooth-preview defaults baked in (`se.use_prefetch = True`, `se.use_cache_final = True`, Preview `proxy_render_size = "PROXY_25"`; final 1080p render remains `100%`).
 
 6. VERTICAL SHORTS FORMAT (1080x1920, 25fps H.264 + AAC) & THUMBNAILS
 - ONE single full-screen `1080x1920` panel at a time, static `scale = 1.00`, NO cut faces/eyes/chins, NO split 2-panel layouts.
@@ -52,7 +52,7 @@
 - High-CTR Thumbnails & Titles (`hook-thumbnail-playbook.md`): bright high-contrast visual readable in `0.5s`, instant status/power contrast, `1–3` neon `#FFEE00` outline words + bold yellow arrow (never covering faces), and `[Setup] + [Shocking Twist]` title with `3–5` ALL CAPS trigger words.
 
 7. MANDATORY VISUAL QA
-- Run `panel-hygiene-check`, `panel-continuity-check`, `impact-fx-sfx-director`, and `anti-slop-manhwa` one chapter at a time; visually inspect contact sheets AND rendered preview frames before moving on or rendering MP4.
+- Run `panel-hygiene-check --strict --contact-sheet ...`, `panel-continuity-check`, `impact-fx-sfx-director`, and `anti-slop-manhwa` one chapter at a time; visually inspect EVERY panel on `panels_contact_sheet*.jpg`, `continuity_qa.jpg`, AND rendered Blender preview frames before moving on or rendering MP4.
 
 
 ================================================================================
