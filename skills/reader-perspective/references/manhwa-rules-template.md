@@ -35,14 +35,14 @@
 - NATIVE NON-DESTRUCTIVE VSE PIPELINE (`1 PNG/panel` — zero pre-baked `_soft.jpg` / `_shadow.png` disk bloat):
   ch1+ch2 & ch3+ch4 = alternating active-panel blurred mirror backdrop (`cover * 1.18`, `color_multiply=0.52`, `GAUSSIAN_BLUR 120px`, 10f smooth crossfade)
   ch5 / ch6 = monochrome dimmed history panel slots (`VSE_InactiveMono`: 100% grayscale + `0.45` brightness + shadow) shifting smoothly left or right/behind
-  ch7 = active full-color panel (`VSE_AinzCard`: `2px #8B5CF6` hairline border + deep drop shadow) using 7 alternating `@ainzmanhwa` layouts (`single_center`, `conveyor_2_right`, `conveyor_3_strip`, `overlap_left`, `floating_tilted`, `vertical_inset_slash`, `full_bleed`), 11f cubic ease-out entry from bottom-right with slight tilt settle, alternating zoom-in/out + perpetual strip drift (never static!)
+  ch7 = active full-color panel (`VSE_AinzCard`: dark ambient outer drop shadow ONLY — zero purple/colored border or glow) using 7 alternating `@ainzmanhwa` layouts (`single_center`, `conveyor_2_right`, `conveyor_3_strip`, `overlap_left`, `floating_tilted`, `vertical_inset_slash`, `full_bleed`), 100% solid `blend_alpha=1.0`, 11f cubic ease-out slide entry + gentle `LINEAR` drift, strictly 2-keyframe `LINEAR` zoom (`1.00 -> 1.035`, zero bouncy scale pumping)
   ch8 = EMPTY (generic procedural particle spam banned permanently)
   ch9 = localized subject-masked FX (`eye_glint`, `slash_arc`, `magic_fire_glow`, `injury_pulse`) or hero `_popout.png` synced to `ch7` keyframes (8–15% max, MC/Heroines/Bosses/Climax only)
-  ch10 = opening lower-third title badge (`0:01–0:03.5`) / floating UI overlays
+  ch10 = in-story floating System/Chat UI overlays ONLY (opening manhwa name/title/chapter lower-third cards BANNED on all series)
   ch11 = Narration VO (`am_puck`)
   ch12/ch13 = Real studio SFX locked to `offset_f = 0` on panel cut-in frame
   ch14/ch15 = Seamless BGM bed (`vol = 0.037`, zero overlap)
-- Build all chapters sequentially into ONE master `.blend` file with `Video Editing` workspace active, with Blender 5.3 smooth-preview defaults baked in (`se.use_prefetch = True`, `se.use_cache_final = True`, Preview `proxy_render_size = "PROXY_25"`; final 1080p render remains `100%`).
+- Build all chapters sequentially into ONE master `.blend` file with `Video Editing` workspace active, with Blender 5.3 sharp smooth-preview defaults (`se.use_prefetch = True`, `se.use_cache_final = True`, Preview `proxy_render_size = "SCENE"` for full 1080p sharp preview).
 
 6. VERTICAL SHORTS FORMAT (1080x1920, 25fps H.264 + AAC) & THUMBNAILS
 - ONE single full-screen `1080x1920` panel at a time, static `scale = 1.00`, NO cut faces/eyes/chins, NO split 2-panel layouts.

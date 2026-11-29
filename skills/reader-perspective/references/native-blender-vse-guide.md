@@ -11,10 +11,10 @@
 | **`ch1`+`ch2` & `ch3`+`ch4`** | Alternating full-bleed `pXXX.png` (`cover * 1.18`, `color_multiply=0.52`) + `GAUSSIAN_BLUR` (`120px`, `REPLACE`) | Blurred active-panel mirror backdrop with smooth 10-frame crossfade |
 | **`ch5`** | History panel N-2 with `VSE_InactiveMono` (`HueSat` `Saturation=0, Value=0.45` + shadow) | Leftmost monochrome slot in `conveyor_3_strip` cascades |
 | **`ch6`** | History panel N-1 with `VSE_InactiveMono` (glides smoothly left or right/behind over 11f ease-out) | Monochrome continuity card for `conveyor_2_right`, `overlap_left`, `vertical_inset_slash` |
-| **`ch7`** | **Active Full-Color Panel** (`VSE_AinzCard`: crisp `2px #8B5CF6` border + deep drop shadow), alternating zoom & drift | Focal panel (`single_center`, `conveyor_2_right`, `conveyor_3_strip`, `overlap_left`, `floating_tilted`, `vertical_inset_slash`, `full_bleed`) |
+| **`ch7`** | **Active Full-Color Panel** (`VSE_AinzCard`: dark ambient drop shadow ONLY, zero colored border/glow), smooth 2-keyframe linear zoom & drift | Focal panel (`single_center`, `conveyor_2_right`, `conveyor_3_strip`, `overlap_left`, `floating_tilted`, `vertical_inset_slash`, `full_bleed`) |
 | **`ch8`** | *(Keep strictly EMPTY — generic procedural particles banned)* | Zero procedural particle spam |
 | **`ch9`** | Optional `_popout.png` or localized subject-masked FX (`eye_glint`, `slash_arc`, `magic_fire_glow`, `injury_pulse`) | Pixel-locked to `ch7` transform/rotation keyframes |
-| **`ch10`** | Lower-third title badge (`0:01–0:03.5`) / floating UI overlays | Crisp brand lower-third or System/Chat window |
+| **`ch10`** | In-story floating UI/System overlays ONLY | Extracted System/Chat windows (opening manhwa name/title/chapter cards banned on all series) |
 | **`ch11`** | Narration VO (`.wav`, Kokoro `am_puck`) | Anchor audio track |
 | **`ch12` / `ch13`** | Real Studio SFX (`.wav`) | Locked to `offset_f = 0` on panel cut-in frame |
 | **`ch14` / `ch15`** | BGM bed (`.mp3` / `.wav`) | Single non-overlapping bed (`vol = 0.037`), 19f crossfades |
@@ -86,9 +86,9 @@ blur.size_y = 45.0
 
 ---
 
-## 4. Blender 5.3 Smooth-Preview Defaults (Bake Before Saving `.blend`)
+## 4. Blender 5.3 Sharp-Preview Defaults (Bake Before Saving `.blend`)
 
-Real-time `GAUSSIAN_BLUR` + `COMPOSITOR` `VSE_DropShadow` at full 1080p can drop live preview playback to 2–3 fps. Enable background prefetch caching and 25% Preview proxy scaling before saving the `.blend` (final 1080p render resolution stays `100%`):
+Enable background prefetch and final frame caching with full `SCENE` resolution preview (`100%` crisp preview; users can lower `N -> View -> Proxy Render Size` to `50%` or `25%` if live playback lags on weaker hardware):
 
 ```python
 se.use_prefetch = True
@@ -98,5 +98,5 @@ for screen in bpy.data.screens:
         if area.type == "SEQUENCE_EDITOR":
             for space in area.spaces:
                 if space.type == "SEQUENCE_EDITOR" and space.view_type in {"PREVIEW", "SEQUENCER_PREVIEW"}:
-                    space.proxy_render_size = "PROXY_25"
+                    space.proxy_render_size = "SCENE"
 ```

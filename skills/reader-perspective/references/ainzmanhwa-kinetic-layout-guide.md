@@ -13,8 +13,8 @@ We combine **100% of `@ainzmanhwa`'s dynamic multi-panel conveyor & spatial cont
    - Synchronized **10-frame crossfade** (`0.40s`) from previous active panel backdrop to the newly entering panel backdrop every cut.
 2. **Active Foreground Panel (`ch7`)**:
    - **Sharp `0px` square corners** (never rounded blobs).
-   - **Crisp `2px` hairline accent border** (`#8B5CF6` soft violet or `#FFFFFF` hairline) + **deep ambient outer drop shadow** (`blur ~34px`, `offset=(0,-12)`, `opacity ~0.78`) via one shared Blender `COMPOSITOR` Node Group (`VSE_AinzCard`).
-   - **100% Full Color, Full Contrast, Z-order on TOP.**
+   - **Pure dark ambient outer drop shadow ONLY** (`blur ~30px`, `offset=(0,-12)`, `opacity ~0.78`) via one shared Blender `COMPOSITOR` Node Group (`VSE_AinzCard`) — **NO purple/colored hairline borders or outer glow**.
+   - **100% Full Color, Full Contrast, Z-order on TOP, 100% solid opacity (`blend_alpha = 1.0`) from frame `st` (never semi-transparent ghosting over `N-1`)**.
 3. **Inactive / History Panels (`ch5` / `ch6`) — THE SIGNATURE RULE**:
    - Any previous panel kept on screen converts smoothly (over 10–12 frames) to **100% Grayscale (`Saturation = 0.0`)** and **Dimmed (`Value = 0.45`)** with soft drop shadow via shared `VSE_InactiveMono` Node Group.
    - Keeps spatial continuity across 2–3 story beats while forcing the viewer's eye straight onto the single full-color active panel.
@@ -39,23 +39,22 @@ Never show more than 2–3 `single_center` cuts in a row. Constantly alternate a
 
 ## 3. Exact Motion, Easing & Perpetual Drift Rules (@ 25fps)
 
-1. **Snappy Cubic Ease-Out Conveyor Entry (`11–12 frames` = `0.44–0.48s`)**:
-   - Entering panel (`ch7`) starts at `offset_y = -460` (bottom-right/center below frame) OR `offset_x = ±360, offset_y = -280`, initial `rotation = +0.052 rad (+3°)` (or `-0.035 rad`), `blend_alpha = 0.0` → glides with **Bezier / Cubic Ease-Out** over **11 frames** to its resting slot (`offset_y = 0`, `rotation = target_tilt`, `blend_alpha = 1.0`).
-   - Simultaneously, History panel N-1 (`ch6`) glides over the same **11 frames** from center `(0, 0)` → its grayscale target (`x ≈ -410` or `+330`)!
-2. **Continuous Strip Drift (Never Completely Static!)**:
-   - After settling (`frame st + 11` → `st + dur - 1`), multi-panel conveyor layouts (`conveyor_2_right`, `conveyor_3_strip`) continue drifting subtly leftward (`~18–26 px/sec`, i.e., `dx ≈ -18px` per second across BOTH active & history panels!).
-3. **Alternating Zoom Direction**:
-   - Never use `zoom-in` on every beat! Alternate cleanly:
-     - Odd beats: slow zoom-IN (`1.00 -> 1.07`) or `dramatic_push` (`1.00 -> 1.10`)
-     - Even beats: slow zoom-OUT (`1.07 -> 1.00`) or gentle vertical/horizontal drift
-   - High-impact beats use `impact_punch` (3-frame scale snap `1.00 -> 1.08 -> 1.03 -> 1.06` + 5-frame dampened micro-shake locked to cut-in frame).
+1. **Solid Snappy Cubic Ease-Out Conveyor Entry (`11 frames` = `0.44s`)**:
+   - Entering panel (`ch7`) starts at **100% solid opacity (`blend_alpha = 1.0`)** — NEVER ghost semi-transparently over `N-1` — and glides with **Cubic Ease-Out** on `offset_x`, `offset_y`, and `rotation` over **11 frames** to its resting slot (`conveyor`: `(tx+240, -140, +1.2°)` → `(tx, 0, 0°)`; `overlap_left`: `(tx-180, -120, -2.0°)` → `(tx, 0, -1.2°)`).
+   - Simultaneously, History panel `N-1` (`ch6`) glides smoothly over the same **11 frames** (`CUBIC` `EASE_OUT`) from its prior resting state to its grayscale target (`x ≈ -415` or `+335`).
+2. **Continuous Strip Drift (`~14 px/sec`, Never Static!)**:
+   - After settling (`frame st + 11` → `st + dur - 1`), multi-panel conveyor layouts (`conveyor_2_right`, `conveyor_3_strip`) continue drifting gently leftward (`LINEAR`, `dx ≈ -14px` per second across BOTH active & history panels).
+3. **Pure 2-Keyframe `LINEAR` Zoom (ZERO Bouncy Scale Pumping!)**:
+   - **NEVER** animate `scale_x`/`scale_y` with 3+ keyframes, Bezier humps, alternating zoom-in/zoom-out pumping, or scale yo-yoing on `impact_punch`.
+   - Every active card (`ch7`) MUST use **strictly 2 `LINEAR` keyframes (`st` -> `end_f`)** for `scale_x`/`scale_y`: consistent gentle forward zoom (`1.00 -> 1.035` standard, `1.00 -> 1.07` `dramatic_push`, `1.02 -> 1.05` `impact_punch`, `1.00 -> 1.03` `full_bleed`).
+   - High-impact beats (`impact_punch`) deliver punch via a crisp 4-frame **positional micro-shake** on `offset_x`/`offset_y` at target `(tx, ty)` while scale stays cleanly monotonic.
 
 ---
 
-## 4. Brand Overlays & Cliffhanger Outro Formula
+## 4. NO Opening Title Badge & Cliffhanger Outro Formula
 
-1. **Opening Lower-Third Title Badge (`0:01.0 – 0:03.5`, `ch10`)**:
-   - Bottom-left gradient pill with a crisp **4px vertical purple accent bar** (`#8B5CF6`), bold condensed uppercase series title (`THE DEMON KING OVERRUN BY HEROES`), thin purple divider, and `CHAPTER 1–58`. Fades/slides cleanly in at `f=25` and exits cleanly by `f=90`.
+1. **HARD BAN — Zero Opening Manhwa Name / Title / Chapter Lower-Third Badge**:
+   - **NEVER** put a manhwa name, title card, or chapter number lower-third overlay (`lower_third.png`) at the start of any recap — on ANY series. Jump 100% cold directly into clean full-screen manhwa storytelling from Frame 1. (`ch10` is reserved strictly for in-story System/Chat UI overlays only.)
 2. **Episode Ending / Cliffhanger Outro Pattern (Last `60–90s` of full recap)**:
    - Hold final cliffhanger visual on slow zoom-in (`1.00 -> 1.08`).
    - Cliffhanger bridge → 1-sentence recap of active unresolved stakes → explicit numeric Like & Comment goal CTA (*"Drop a like to hit our goal..."*) → Subscribe close.
