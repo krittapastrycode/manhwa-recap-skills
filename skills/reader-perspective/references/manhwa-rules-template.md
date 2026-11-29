@@ -12,7 +12,7 @@
 - VISUAL CONTINUITY FIRST (NO BLIND SPLITTING OF CONTINUOUS ARTWORKS): NEVER mechanically slice a single continuous tall illustration (full-body reveals, arm-to-weapon pans, unbroken vertical combat cascades) into disconnected crops just to satisfy an aspect-ratio rule.
 - Choose each panel's presentation intentionally by eye:
   1. **FULL-VIEW FIT ONLY (NO ZOOMED VERTICAL SCROLLING)**: Keep every continuous tall artwork unbroken AND display 100% of the entire panel all at once fitted inside `(1710, 966)` on `1920x1080` with gentle Ken Burns (`1.00 -> 1.04`) — NEVER zoom in and pan vertically (`pan_down`/`pan_up` disabled permanently).
-  2. **90° CCW Rotation (`rotate_ccw`)**: Only when a tall scenic/action panel reads cleanly as widescreen — never rotate upright character portraits sideways.
+  2. **90° Horizontal Rotation (`rotate_ccw` / `rotate_cw`)**: For sideways-drawn webtoon spreads, wide scenic landscapes, or wide action panoramas that read naturally as `16:9` horizontal — verify sky/gravity/heads are right-side-up, and never rotate upright character portraits sideways.
 - Standalone speech or thought bubbles floating on a blank background outside a drawn art panel are NOT accepted as art panels. (Speech/thought bubbles located *inside* a drawn art panel are acceptable.)
 - Strip all white webtoon gutters, outer padding margins, scanlation banners/logos/URLs, and blank/pure-color slabs (not even a 3px sliver on any edge).
 - WHITE-GUTTER OVERHANG RULE: Strip all white outer webtoon margins flanking protruding black nameplates or speech bubbles so pure art panels have zero white sidebars.

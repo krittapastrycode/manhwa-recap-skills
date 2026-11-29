@@ -31,7 +31,7 @@ Reject immediately if ANY of these appear:
 - Scanlation credit banners (`ASURASCANS.COM`, etc.), logos, or corner watermarks.
 - Panel split across a raw `.webp` seam, OR one continuous tall artwork mechanically chopped into disconnected fragments.
 - Zoomed vertical scrolling (`pan_down` / `pan_up`) on tall panels instead of full-view fit inside `(1710, 966)`.
-- Upright character portrait rotated `90° CCW` sideways.
+- Horizontal rotation slop: upright character portrait rotated `90°` sideways, sideways-drawn widescreen spread left unrotated as a tiny vertical strip, OR horizontal spread rotated the wrong 90° direction (upside-down).
 - Clipped faces, eyes, chins, or severed heads on character/hero crops.
 - Dirty floating UI (`_win*`/`_chat*`/`_alert*`): clipped rounded border, opaque exterior corner, leaked hair/art inside overlay, UI duplicated in both `_art.png` and margin, UI overlapping faces, or UI lingering past its panel cut.
 - Ugly generic full-screen procedural particle spam (`ch8` dots/dust).

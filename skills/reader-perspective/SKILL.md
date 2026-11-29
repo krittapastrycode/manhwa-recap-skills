@@ -55,9 +55,11 @@ For each visual beat seen in the slices, choose ONE intentional presentation mod
 | `standard` | Distinct single panel or cleanly separated action/reaction beat | Tight crop around pure artwork; full-view fit inside `(1710, 966)` on `1920x1080`; gentle Ken Burns `1.00 -> 1.04`. |
 | `split_beat` | Vertically stacked panels that are separate scenes, dialogue beats, or distinct boxes packed close together | Crop each panel cleanly at its natural gutter/border so none shrink into tiny unreadable tall strips. |
 | `tall_full` | ONE unbroken continuous vertical illustration (full-body hero reveal, arm-to-weapon flow, unbroken combat cascade) | Keep **100% unbroken**! Display entire panel all at once fitted inside `(1710, 966)` with gentle Ken Burns `1.00 -> 1.04`. **PERMANENTLY BANNED: zoomed vertical scrolling (`pan_down` / `pan_up`).** |
-| `rotate_ccw` | Tall scenic landscape, wide battlefield, or sideways action panorama that reads naturally as widescreen | Rotate `90° CCW` (`rotate_ccw`). **NEVER** rotate upright character portraits sideways. |
+| `rotate_ccw` / `rotate_cw` | Sideways-drawn webtoon spreads, wide battlefields, panoramic scenery, or wide action clashes that read naturally as horizontal `16:9` | Rotate `90° CCW` (`rotate_ccw`) or `90° CW` (`rotate_cw`) so gravity/sky/characters sit right-side up. **NEVER** rotate upright character portraits sideways. |
 | `hero_zoom` | High-impact MC, Male Lead, Female Lead, or standout expression/figure showcase | Frame tightly on the character/figure for maximum emotional weight while keeping **eyes, chins, faces, and top of heads 100% unclipped**. |
 | `shorts_full` | Vertical Shorts (`1080x1920`) | **ONE** full-screen `1080x1920` panel at a time, static `scale = 1.00`, ZERO top/bottom split double-panels, ZERO cut faces/eyes/chins. |
+
+> **Horizontal Rotation Check (`rotate_ccw` / `rotate_cw`)**: Actively look for spreads artists drew sideways to fit mobile vertical scrolling — rotating them back to horizontal fills `1920x1080` cinematically instead of shrinking into a thin vertical strip. Pick `rotate_ccw` (`90° CCW`) vs `rotate_cw` (`90° CW`) by checking **gravity, horizon/sky-on-top, character heads/feet, and SFX/text orientation** so the panel is never upside-down. **NEVER** rotate an upright character portrait sideways.
 
 ### Crop Manifest Schema (`crops.json`)
 

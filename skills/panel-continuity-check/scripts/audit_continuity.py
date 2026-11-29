@@ -157,7 +157,13 @@ def resolve_panel_image(stitched: Image.Image, panel: dict, panels_dir: Path | N
     x2 = min(stitched.width, int(panel.get("x2", stitched.width)))
     y1 = max(0, int(panel["y1"]))
     y2 = min(stitched.height, int(panel["y2"]))
-    return stitched.crop((x1, y1, max(x1 + 1, x2), max(y1 + 1, y2)))
+    crop = stitched.crop((x1, y1, max(x1 + 1, x2), max(y1 + 1, y2)))
+    mode = panel.get("mode", "")
+    if mode == "rotate_ccw":
+        crop = crop.transpose(Image.Transpose.ROTATE_90)
+    elif mode == "rotate_cw":
+        crop = crop.transpose(Image.Transpose.ROTATE_270)
+    return crop
 
 
 def render_contact_sheet(

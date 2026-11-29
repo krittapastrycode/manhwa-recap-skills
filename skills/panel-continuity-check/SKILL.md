@@ -37,7 +37,8 @@ Open `<work_dir>/continuity_qa.jpg` with `read_file` and verify every flagged it
    - If artwork continues across the raw page boundary (e.g., head on page `N`, torso/weapon on page `N+1`), **merge the crop across the seam** on `stitched.png`.
 2. **No Blind Slicing of Continuous Art (`CONTINUOUS_SPLIT_RISK`)**:
    - Inspect adjacent crops with tiny vertical gaps (`<= 35px`).
-   - If they belong to ONE continuous tall illustration (full-body reveal, arm-to-weapon pan, unbroken vertical combat cascade), merge them into a single `tall_full` panel fitted inside `(1710, 966)` (or `rotate_ccw` if scenic widescreen).
+   - If they belong to ONE continuous tall illustration (full-body reveal, arm-to-weapon pan, unbroken vertical combat cascade), merge them into a single `tall_full` panel fitted inside `(1710, 966)`.
+   - Actively check for sideways-drawn widescreen spreads (wide battlefields, panoramas, wide clashes) that should be `rotate_ccw` or `rotate_cw` instead of being left tiny & vertical, and verify in `continuity_qa.jpg` that rotated panels sit right-side up (never upside-down and never upright portraits rotated sideways).
    - Conversely, if distinct stacked panels were accidentally merged into one tiny unreadable strip, split them cleanly at their true panel gutters.
 3. **100% Narrative Coverage (`SKIPPED_ART_GAP`)**:
    - Inspect every uncropped vertical gap `> 800px` flagged with drawn art variance.
