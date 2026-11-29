@@ -31,6 +31,7 @@ Reject immediately if ANY of these appear:
 - Skipping full visual inspection of EVERY extracted panel on `panels_contact_sheet*.jpg` before `.blend` assembly.
 - Pure-white or pure-black art-free panels/slabs, OR `>= 3px` solid white/black slivers on any edge.
 - White outer webtoon gutters flanking protruding speech bubbles or nameplates.
+- **Pragmatic Blocking Threshold (`0 FAIL, 0 WARN` First)**: Block ONLY on **viewer-visible defects** — clipped faces/eyes/chins, sliced readable dialogue words, visible `ASURASCANS.COM` text, severe face smudges, wrong 90° rotation, internal white gutters (`>= 40px`), edge slivers (`>= 3px`), or `pacing_audio_report` failures (`> 6.0s`). Once `check_panel_hygiene.py --strict` passes `0 FAIL, 0 WARN`, do **NOT** loop endlessly over tiny `2–6px` exterior bubble-tail ticks, tiny orphan thought-bubble dots, or faint background edge pixels.
 - Standalone speech/thought bubbles floating on a blank void used as `pXXX.png`.
 - Scanlation credit banners (`ASURASCANS.COM`, etc.), logos, or corner watermarks (`WATERMARK_CORNER_BADGE`).
 - Panel split across a raw `.webp` seam, OR one continuous tall artwork mechanically chopped into disconnected fragments.
