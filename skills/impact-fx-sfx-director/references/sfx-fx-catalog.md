@@ -59,7 +59,7 @@ Use this catalog to pair **real studio SFX** and **restrained localized visual F
 | Scene Trigger | Tier | Real Studio SFX Cue | Localized Visual FX (If Earned) | Forbidden Slop |
 |---|---|---|---|---|
 | **System Status Window** | Tier 1 | `ui_base.wav` + `status.wav` | Clean margin pop-in (`ch5`/`ch6`) synced to spoken mention | Keeping window visible after panel cuts |
-| **ChatGPT / AI Phone Box** | Tier 1 | `chat_ai_pop.wav` | Clean margin pop-in (`ch5`/`ch6`) with 100% intact rounded borders | Leaving Chat box inside `_art.png` too |
+| **ChatGPT / AI Phone Box** | Tier 1 | `chat_ai_pop.wav` | Clean margin pop-in (`ch5`/`ch6`) with 100% intact rounded borders | Leaving Chat box inside `pXXX.png` too |
 | **Emergency Red Alert** | Tier 1–2 | Single crisp `alarm_siren.wav` (distinct from generic warning, never spammed 3x) | Clean red alert box in margin (`ch5`/`ch6`) | Deafening 3-repeat siren drowning narration |
 | **Radio / Comms Transmission** | Tier 1 | `radio_static_click.wav` | Clean radio box in margin | Mistaking soldier radio call for a System alert |
 

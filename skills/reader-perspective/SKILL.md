@@ -15,9 +15,10 @@ You are not an automated bounding-box slicer. Read every chapter as a **human sc
 ## Core Mindset
 
 1. **Read continuously, never file-by-file**: Raw `.webp`/`.png` page splits are arbitrary scanlation cuts, not story cuts.
-2. **Narrate beat-by-beat, never summarize**: Keep every meaningful action panel, enemy/lore explanation, and MC/Lead conversation beat.
+2. **Hook first, then narrate beat-by-beat**: Open `0:00–0:08` with a cold-open identity + stakes/status-clash/outrage hook (zero slow meta intros like *"Today I bring you..."*), escalate by `0:45` with brisk `~2.0–3.5s` panel pacing and active conversational narration, then cover every meaningful action panel, lore beat, and character interaction without summarizing. (See [hook-thumbnail-playbook.md](./references/hook-thumbnail-playbook.md).)
 3. **Art is king, white space is trash**: Viewers watch for artwork, characters, and action — never blank white/black slabs, scanlation banners, or floating empty speech bubbles.
 4. **Clarity over mechanical rules**: If a strict aspect ratio would chop a continuous reveal or cut off a character's chin, visual continuity wins.
+5. **Native non-destructive VSE pipeline (`1 PNG/panel`)**: Store only **one single clean cropped PNG per panel (`p001.png`)**; build the matching BG from a duplicated ch1 strip with a native `GAUSSIAN_BLUR` effect (`input1` = duplicate) dimmed by one `ADJUSTMENT` strip on ch2 with `BRIGHT_CONTRAST` (`~0.55–0.65` brightness), and put the panel's Drop Shadow on a `COMPOSITOR` Strip Modifier on ch3. Zero pre-baked `_soft.jpg` / `_shadow.png` disk files.
 
 ---
 
@@ -57,6 +58,7 @@ For each visual beat seen in the slices, choose ONE intentional presentation mod
 | `tall_full` | ONE unbroken continuous vertical illustration (full-body hero reveal, arm-to-weapon flow, unbroken combat cascade) | Keep **100% unbroken**! Display entire panel all at once fitted inside `(1710, 966)` with gentle Ken Burns `1.00 -> 1.04`. **PERMANENTLY BANNED: zoomed vertical scrolling (`pan_down` / `pan_up`).** |
 | `rotate_ccw` / `rotate_cw` | Sideways-drawn webtoon spreads, wide battlefields, panoramic scenery, or wide action clashes that read naturally as horizontal `16:9` | Rotate `90° CCW` (`rotate_ccw`) or `90° CW` (`rotate_cw`) so gravity/sky/characters sit right-side up. **NEVER** rotate upright character portraits sideways. |
 | `hero_zoom` | High-impact MC, Male Lead, Female Lead, or standout expression/figure showcase | Frame tightly on the character/figure for maximum emotional weight while keeping **eyes, chins, faces, and top of heads 100% unclipped**. |
+| `impact_full_bleed` | Tier-3 action climax or a genuinely wide battle/crowd panel where blurred sidebars would kill the punch | Rotate sideways art upright first, then fit **edge-to-edge `1920x1080`, no sidebars**; keep faces, heads, and SFX text unclipped; static or `1.00 -> 1.02` only. Cap **1–2 per chapter** so it stays a punch, not a default. |
 | `shorts_full` | Vertical Shorts (`1080x1920`) | **ONE** full-screen `1080x1920` panel at a time, static `scale = 1.00`, ZERO top/bottom split double-panels, ZERO cut faces/eyes/chins. |
 
 > **Horizontal Rotation Check (`rotate_ccw` / `rotate_cw`)**: Actively look for spreads artists drew sideways to fit mobile vertical scrolling — rotating them back to horizontal fills `1920x1080` cinematically instead of shrinking into a thin vertical strip. Pick `rotate_ccw` (`90° CCW`) vs `rotate_cw` (`90° CW`) by checking **gravity, horizon/sky-on-top, character heads/feet, and SFX/text orientation** so the panel is never upside-down. **NEVER** rotate an upright character portrait sideways.
@@ -87,13 +89,18 @@ Record planned crops in `<work_dir>/crops.json` before extracting final images s
 
 ---
 
-## Step 3 — Pure Art Center Panels & Floating UI Overlays
+## Step 3 — Pure Art Center Panels, Ultra-Clean Cropping & Floating UI Overlays
 
 1. **No Standalone Void Bubbles**: Speech or thought bubbles floating on a blank white/black void outside drawn art are **NOT** art panels. Narrate their dialogue/meaning over the relevant art panel instead. (Bubbles drawn *inside* real artwork are acceptable.)
-2. **Zero Borders, Banners, or Overhangs**: Strip all white/black filler slabs, scanlation credit banners/logos/URLs, and white outer margins flanking protruding black nameplates or bubbles.
+2. **Ultra-Clean Cropping Mastery (`extract_clean_panels.py`)**:
+   - Use [`extract_clean_panels.py`](./scripts/extract_clean_panels.py) to extract **1 clean RGB PNG per panel** (ZERO `_soft.jpg` / `_shadow.png` custom plates — see [native-blender-vse-guide.md](./references/native-blender-vse-guide.md)).
+   - Strip all white/black filler slabs, scanlation credit banners/logos/URLs, and solid `>= 3px` edge slivers (**Stage 1**).
+   - Strip white outer webtoon margins flanking protruding black nameplates or centered bubbles (**Stage 2**).
+   - Strip L-shaped rectangular single-side white gutter notches (`>= 12px` tall, flat vertical outer white width, sharp drop inside drawn border) caused by corner speech bubbles or chapter captions (**Stage 3**), while keeping slanted diagonal manga borders intact (`std >= 0.06 * w`).
+   - Only pass `keep_white_bg: true` on genuine artistic white-background panels (e.g., high-contrast silhouettes).
 3. **Floating UI Windows** (System Status, ChatGPT boxes, Red Emergency Alerts, Radio Comms):
    - Extract each UI box **100% intact** (all 4 borders and rounded corners unclipped, transparent exterior corners via flood-fill, zero attached background art/hair).
-   - **Crop the UI box OUT of `_art.png`** so the viewer never sees it duplicated both inside the panel and floating beside it.
+   - **Crop the UI box OUT of `pXXX.png`** so the viewer never sees it duplicated both inside the panel and floating beside it.
    - Float in left/right margins (`ch5`/`ch6`) at readable size without covering character faces, strictly synced to the exact panel/narration beat (never lingering into the next panel).
 
 ---
@@ -102,7 +109,7 @@ Record planned crops in `<work_dir>/crops.json` before extracting final images s
 
 When a **Tier-2 or Tier-3 Hero Panel** (MC, Male Lead, Female Lead, or iconic figure showcase) has a striking pose whose limbs, clothing, or weapon get cut off by the panel border (e.g., knees/boots cut at bottom edge, outstretched armored hand, sniper rifle barrel extending past frame):
 
-- Generate **ONLY** the missing foreground anatomy/equipment extension overhanging the panel border as a transparent `.png` or `.webp` placed on `ch4` (in front of `_art.png` on `ch3` and `_shadow.png` on `ch2`).
+- Generate **ONLY** the missing foreground anatomy/equipment extension overhanging the panel border as a transparent `.png` or `.webp` placed on `ch4` (in front of the `pXXX.png` panel on `ch3`, whose shadow comes from a native `COMPOSITOR` modifier — no `_shadow.png` file).
 - **NEVER** generate or extend background scenery.
 - Cap at **1–3 pop-outs per chapter** so the 3D breakout effect stays special.
 - Follow the full prompt blueprint, matting, VSE compositing, and anatomy QA steps in [breakout-popout-guide.md](./references/breakout-popout-guide.md).

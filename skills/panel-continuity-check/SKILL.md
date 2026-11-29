@@ -46,7 +46,7 @@ Open `<work_dir>/continuity_qa.jpg` with `read_file` and verify every flagged it
    - **NEVER** skip combat beats, monster/lore explanations, or MC / Female Lead / Male Lead conversations — restore any skipped narrative art panel immediately.
 4. **Reading Order & Pacing (`ORDER_REVERSAL` & Hold Duration)**:
    - Confirm panel order flows monotonically down `stitched.png` (`next.y1 >= prev.y1`), unless explicitly marked `"flashback": true` or intentional intro hook.
-   - Ensure no single static panel is frozen on screen for `> 8–10 seconds` when adjacent unused art panels exist for that beat.
-   - Confirm any extracted floating UI window (`ch5`/`ch6`) is NOT duplicated inside `_art.png` and does NOT linger after its panel cuts away.
+   - Ensure no single static panel is frozen on screen for `> 5–6 seconds` in the Hook (`0:00–0:45`) or `> 8–10 seconds` in the body when adjacent unused art panels exist for that beat.
+   - Confirm any extracted floating UI window (`ch5`/`ch6`) is NOT duplicated inside `pXXX.png` and does NOT linger after its panel cuts away.
 5. **Portrait & Face Integrity**:
    - Check every character crop in `continuity_qa.jpg`: verify eyes, chins, foreheads, and tops of heads are 100% intact (unless an extreme artistic close-up in the original art).

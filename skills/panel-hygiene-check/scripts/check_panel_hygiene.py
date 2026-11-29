@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Detect blank slabs, white/black edge slivers, white-gutter overhangs, banners, and uncleaned overlay alpha."""
+"""Detect blank slabs, edge slivers, top/bottom overhangs, flat corner notches, banners, and overlay alpha."""
 
 import argparse
 import fnmatch
@@ -14,7 +14,6 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
 
 def is_solid_white_line(line: np.ndarray) -> bool:
-    # line shape: (N, 3)
     mean_ok = float(np.mean(line)) >= 246.0
     std_ok = float(np.std(line)) <= 7.0
     pct_ok = float(np.mean(np.min(line, axis=1) >= 245)) >= 0.97
@@ -62,6 +61,83 @@ def scan_edge_slivers(rgb: np.ndarray) -> dict:
     }
 
 
+def detect_top_bot_overhang(arr: np.ndarray) -> tuple[int, int]:
+    """Detect >= 8 contiguous top/bottom rows with pure-white outer 5% margins flanking nameplates/bubbles."""
+    h, w, _ = arr.shape
+    if h < 20 or w < 30:
+        return 0, 0
+    is_w = (arr[:, :, 0] >= 238) & (arr[:, :, 1] >= 238) & (arr[:, :, 2] >= 238)
+    m = max(10, int(w * 0.05))
+    left_w = is_w[:, :m].mean(axis=1) >= 0.88
+    right_w = is_w[:, -m:].mean(axis=1) >= 0.88
+    both_w = left_w & right_w
+    if float((~both_w).mean()) < 0.45:
+        return 0, 0
+    top_run = 0
+    for r in range(h):
+        if both_w[r]:
+            top_run += 1
+        else:
+            break
+    bot_run = 0
+    for r in range(h - 1, -1, -1):
+        if both_w[r]:
+            bot_run += 1
+        else:
+            break
+    return (top_run if top_run >= 8 else 0), (bot_run if bot_run >= 8 else 0)
+
+
+def _check_single_side_notch(is_w: np.ndarray, from_top: bool, side_left: bool) -> int:
+    h, w = is_w.shape
+    max_n = min(int(h * 0.25), h // 3)
+    if max_n < 12 or w < 40:
+        return 0
+    band_w = max(12, int(w * 0.10))
+    widths = []
+    n_rows = 0
+    for step in range(max_n):
+        r = step if from_top else (h - 1 - step)
+        row = is_w[r]
+        edge = row[:band_w] if side_left else row[-band_w:]
+        if float(edge.mean()) < 0.92:
+            break
+        if side_left:
+            non_w = np.where(~row)[0]
+            run = int(non_w[0]) if len(non_w) > 0 else w
+        else:
+            non_w = np.where(~row[::-1])[0]
+            run = int(non_w[0]) if len(non_w) > 0 else w
+        widths.append(run)
+        n_rows += 1
+    if n_rows < 12:
+        return 0
+    if float(np.std(np.asarray(widths, dtype=np.float32))) >= 0.06 * w:
+        return 0
+    after_indices = [
+        (n_rows + k) if from_top else (h - 1 - n_rows - k)
+        for k in range(3)
+        if 0 <= ((n_rows + k) if from_top else (h - 1 - n_rows - k)) < h
+    ]
+    if not after_indices:
+        return 0
+    after_band = np.mean([
+        (is_w[idx, :band_w] if side_left else is_w[idx, -band_w:]).mean()
+        for idx in after_indices
+    ])
+    if float(after_band) >= 0.02:
+        return 0
+    return n_rows
+
+
+def detect_corner_notch(arr: np.ndarray) -> tuple[int, int]:
+    """Detect rectangular single-side white gutter notches at top/bottom."""
+    is_w = (arr[:, :, 0] >= 238) & (arr[:, :, 1] >= 238) & (arr[:, :, 2] >= 238)
+    top_n = max(_check_single_side_notch(is_w, True, True), _check_single_side_notch(is_w, True, False))
+    bot_n = max(_check_single_side_notch(is_w, False, True), _check_single_side_notch(is_w, False, False))
+    return top_n, bot_n
+
+
 def matches_any_glob(name: str, patterns: list[str]) -> bool:
     lname = name.lower()
     return any(fnmatch.fnmatch(lname, pat.strip().lower()) for pat in patterns if pat.strip())
@@ -74,8 +150,8 @@ def inspect_image(path: Path, overlay_patterns: list[str], strict: bool) -> dict
     is_overlay = matches_any_glob(path.name, overlay_patterns)
     findings: list[dict] = []
 
-    rgba = img.convert("RGBA") if is_overlay else None
     if is_overlay:
+        rgba = img.convert("RGBA")
         if "A" not in mode and mode != "P":
             findings.append({
                 "severity": "FAIL",
@@ -98,11 +174,6 @@ def inspect_image(path: Path, overlay_patterns: list[str], strict: bool) -> dict
                         "code": "UI_OVERLAY_ALPHA",
                         "detail": f"Opaque exterior corners remain (max alpha > 0): {bad}",
                     })
-        # Composite over mid-gray for slab check only, skip solid edge check on transparent overlays
-        bg = Image.new("RGB", (w, h), (128, 128, 128))
-        bg.paste(rgba, mask=rgba.split()[3])
-        rgb_arr = np.asarray(bg)
-        bg.close()
         rgba.close()
         img.close()
         return {
@@ -114,10 +185,26 @@ def inspect_image(path: Path, overlay_patterns: list[str], strict: bool) -> dict
             "findings": findings,
         }
 
-    rgb = img.convert("RGB")
-    arr = np.asarray(rgb)
-    rgb.close()
+    # Unwrap non-transparent bounding box if non-overlay PNG carries alpha padding
+    ox0, oy0 = 0, 0
+    if "A" in mode:
+        rgba = img.convert("RGBA")
+        alpha = np.asarray(rgba)[:, :, 3]
+        ys = np.where(alpha.max(axis=1) > 10)[0]
+        xs = np.where(alpha.max(axis=0) > 10)[0]
+        if len(ys) > 0 and len(xs) > 0:
+            ox0, oy0 = int(xs[0]), int(ys[0])
+            arr = np.asarray(rgba)[oy0:int(ys[-1]) + 1, ox0:int(xs[-1]) + 1, :3]
+        else:
+            arr = np.asarray(rgba.convert("RGB"))
+        rgba.close()
+    else:
+        rgb = img.convert("RGB")
+        arr = np.asarray(rgb)
+        rgb.close()
     img.close()
+
+    ah, aw, _ = arr.shape
 
     # 1. Blank white / black slab check
     pure_white_ratio = float(np.mean(np.min(arr, axis=2) >= 245))
@@ -152,32 +239,60 @@ def inspect_image(path: Path, overlay_patterns: list[str], strict: bool) -> dict
             "detail": f"Solid black edge band >=3px: {black_hits}",
         })
 
-    # 3. White-gutter overhang check (partial vertical white strip in outer 8% columns)
-    band_cols = max(3, int(w * 0.08))
+    # 3a. Top/bottom both-sides pure-white gutter overhang (protruding nameplates/bubbles)
+    top_ov, bot_ov = detect_top_bot_overhang(arr)
+    trim_box = None
+    if white_hits or black_hits:
+        tb = slivers["trim_box"]
+        trim_box = [ox0 + tb[0], oy0 + tb[1], ox0 + tb[2], oy0 + tb[3]]
+
+    if top_ov or bot_ov:
+        findings.append({
+            "severity": "FAIL",
+            "code": "TOP_BOT_GUTTER_OVERHANG",
+            "detail": f"White outer 5% gutters flanking protruding box/bubble (top={top_ov}px, bottom={bot_ov}px).",
+        })
+        trim_box = [ox0, oy0 + top_ov, ox0 + aw, oy0 + ah - bot_ov]
+
+    # 3b. Single-side flat rectangular corner gutter notch
+    top_n, bot_n = detect_corner_notch(arr)
+    if (top_n or bot_n) and not (top_ov or bot_ov):
+        max_n = max(top_n, bot_n)
+        sev = "FAIL" if (strict or max_n >= 18) else "WARN"
+        findings.append({
+            "severity": sev,
+            "code": "CORNER_GUTTER_NOTCH",
+            "detail": f"Rectangular white corner gutter notch (top={top_n}px, bottom={bot_n}px).",
+        })
+        if trim_box is None:
+            trim_box = [ox0, oy0 + top_n, ox0 + aw, oy0 + ah - bot_n]
+
+    # 3c. Legacy outer 8% vertical column white overhang check
+    band_cols = max(3, int(aw * 0.08))
     left_col_white = np.mean(np.min(arr[:, :band_cols, :], axis=2) >= 245, axis=0)
     right_col_white = np.mean(np.min(arr[:, -band_cols:, :], axis=2) >= 245, axis=0)
     max_overhang = float(max(np.max(left_col_white), np.max(right_col_white)))
-    if max_overhang >= 0.60 and not white_hits.get("left") and not white_hits.get("right"):
+    if max_overhang >= 0.60 and not white_hits.get("left") and not white_hits.get("right") and not (top_ov or bot_ov):
         findings.append({
             "severity": "FAIL" if strict else "WARN",
             "code": "WHITE_GUTTER_OVERHANG",
-            "detail": f"Outer 8% column has {max_overhang*100:.1f}% pure-white pixels (possible overhang margin next to protruding bubble/nameplate).",
+            "detail": f"Outer 8% column has {max_overhang*100:.1f}% pure-white pixels (possible overhang margin).",
         })
 
     # 4. Suspect scanlation banner
-    if (w / max(1, h)) > 2.2 and h < 480:
+    if (aw / max(1, ah)) > 2.2 and ah < 480:
         findings.append({
             "severity": "WARN",
             "code": "SUSPECT_BANNER",
-            "detail": f"Wide short dimensions {w}x{h} (AR={w/max(1,h):.2f}); verify not a scanlation credit banner.",
+            "detail": f"Wide short dimensions {aw}x{ah} (AR={aw/max(1,ah):.2f}); verify not a scanlation credit banner.",
         })
 
     # 5. Tiny low-res panel
-    if min(w, h) < 180:
+    if min(aw, ah) < 180:
         findings.append({
             "severity": "WARN",
             "code": "LOW_RES_TINY",
-            "detail": f"Small panel dimension {w}x{h} (<180px).",
+            "detail": f"Small panel dimension {aw}x{ah} (<180px).",
         })
 
     return {
@@ -185,7 +300,7 @@ def inspect_image(path: Path, overlay_patterns: list[str], strict: bool) -> dict
         "name": path.name,
         "size": [w, h],
         "is_overlay": False,
-        "trim_box": slivers["trim_box"] if (white_hits or black_hits) else None,
+        "trim_box": trim_box,
         "findings": findings,
     }
 
@@ -199,11 +314,11 @@ def collect_targets(target: Path) -> list[Path]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check manhwa panels and UI overlays for white/black slivers, blank slabs, overhangs, and alpha cleanliness.")
+    parser = argparse.ArgumentParser(description="Check manhwa panels and UI overlays for hygiene defects.")
     parser.add_argument("target", type=Path, help="Panel image file or directory of extracted panels")
     parser.add_argument("--overlay-glob", type=str, default="*win*,*chat*,*ui*,*alert*,*popout*", help="Comma-separated filename globs treated as transparent overlays")
     parser.add_argument("--json-out", type=Path, default=None, help="Optional JSON report output path")
-    parser.add_argument("--strict", action="store_true", help="Treat WHITE_GUTTER_OVERHANG as FAIL")
+    parser.add_argument("--strict", action="store_true", help="Treat warnings like overhangs/notches as FAIL")
     args = parser.parse_args()
 
     files = collect_targets(args.target)

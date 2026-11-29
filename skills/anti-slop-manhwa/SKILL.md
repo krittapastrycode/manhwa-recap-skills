@@ -27,22 +27,23 @@ Do NOT issue `APPROVE` unless you have directly inspected ALL of:
 Reject immediately if ANY of these appear:
 - Pure-white or pure-black art-free panels/slabs, OR `>= 3px` solid white/black slivers on any edge.
 - White outer webtoon gutters flanking protruding speech bubbles or nameplates.
-- Standalone speech/thought bubbles floating on a blank void used as `_art.png`.
+- Standalone speech/thought bubbles floating on a blank void used as `pXXX.png`.
 - Scanlation credit banners (`ASURASCANS.COM`, etc.), logos, or corner watermarks.
 - Panel split across a raw `.webp` seam, OR one continuous tall artwork mechanically chopped into disconnected fragments.
 - Zoomed vertical scrolling (`pan_down` / `pan_up`) on tall panels instead of full-view fit inside `(1710, 966)`.
 - Horizontal rotation slop: upright character portrait rotated `90°` sideways, sideways-drawn widescreen spread left unrotated as a tiny vertical strip, OR horizontal spread rotated the wrong 90° direction (upside-down).
 - Clipped faces, eyes, chins, or severed heads on character/hero crops.
-- Dirty floating UI (`_win*`/`_chat*`/`_alert*`): clipped rounded border, opaque exterior corner, leaked hair/art inside overlay, UI duplicated in both `_art.png` and margin, UI overlapping faces, or UI lingering past its panel cut.
+- Dirty floating UI (`_win*`/`_chat*`/`_alert*`): clipped rounded border, opaque exterior corner, leaked hair/art inside overlay, UI duplicated in both `pXXX.png` and margin, UI overlapping faces, or UI lingering past its panel cut.
 - Ugly generic full-screen procedural particle spam (`ch8` dots/dust).
 - AI generation slop on thumbnails or `_popout.png` extensions: extra tongues/fingers, distorted anatomy, generated background bleed, or bright/dark matte halos.
 
 ### Pass 2 — Storytelling & Pacing Slop (`BLOCK` / `HIGH`)
-- High-level summarizing instead of beat-by-beat third-person narration.
+- Slow meta intros (*"Today I bring you a brand new story..."*) or dry lore-dump openings lacking an immediate `0:00–0:08` cold-open identity + stakes/contrast hook.
+- Flat textbook summarizing instead of conversational, active beat-by-beat third-person narration.
+- Sluggish `> 5s` panel holds during the opening `0:00–0:45` Hook, or any single static panel frozen on screen for `> 8–10 seconds` in the body when unused adjacent art panels exist for that beat.
 - Skipped combat panels, enemy/lore explanations, or MC / Female Lead / Male Lead dialogue scenes.
 - Canon inaccuracy (wrong character names, wrong lore terms, calling ChatGPT "Chat AI" when rules specify `ChatGPT`, misattributing radio speech as System alert).
 - Out-of-order panel progression vs. VO, or cutting away from a panel before its sentence finishes.
-- Single static panel frozen on screen for `> 8–10 seconds` when unused adjacent art panels exist for that beat.
 
 ### Pass 3 — Audio & SFX Slop (`BLOCK` / `HIGH`)
 - Fake NumPy-synthesized audio instead of real recorded/downloaded studio SFX.
@@ -56,10 +57,11 @@ Reject immediately if ANY of these appear:
 - Inconsistent subtitle font sizes or drifting typographic baselines; out-of-sync 1–2 word subtitle cards.
 - Generic `"watch full recap on our channel"` outro CTA instead of a punchy cliffhanger question (`"Will he survive?"`).
 - `#shorts` placed in the Short's **Title** instead of **Description** only.
-- Muddy/dark low-contrast thumbnail, unreadable text, or arrows covering character faces/heads.
+- Muddy/dark low-contrast thumbnail, missing instant `0.5s` visual power/status contrast, `> 4` words of text clutter, arrows covering character faces/heads, or flat title lacking `[Setup] + [Shocking Twist]` payoff.
 
 ### Pass 5 — Workflow Slop (`HIGH` / `MEDIUM`)
 - Reading raw chapter files separately instead of stitching first (`stitch_and_slice.py`).
+- Pre-baking redundant `_soft.jpg` and `_shadow.png` files per panel when native Blender `5.3+` VSE (`ADJUSTMENT` Gaussian Blur + `COMPOSITOR` Drop Shadow) can render them cleanly from **1 single PNG per panel**.
 - Creating separate per-chapter `_chXXX.blend` files instead of ONE master `.blend` (when `manhwa_rules.txt` specifies a master `.blend`).
 - Rendering final MP4 without user approval or before visual QA.
 - Ignoring project-specific rules in `<project>/manhwa_rules.txt`.

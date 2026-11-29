@@ -14,10 +14,11 @@ Zero tolerance for visual garbage. Pure-white or pure-black art-free panels, sol
 ## Hygiene Standards
 
 1. **Zero Pure-White / Pure-Black Slabs & Slivers**:
-   - Not even a `>= 3px` solid-white or solid-black art-free band is allowed on any edge of any `_art.png` or floating overlay.
+   - Not even a `>= 3px` solid-white or solid-black art-free band is allowed on any edge of any `pXXX.png` or floating overlay.
    - Blank white/black filler panels (`>= 80%` pure white or `>= 85%` pure black) are **REJECTED**.
-2. **White-Gutter Overhang Rule**:
-   - Strip all white outer webtoon margins flanking protruding black nameplates or speech bubbles so pure art panels have zero white sidebars.
+2. **White-Gutter Overhangs & Rectangular Corner Notches (`TOP_BOT_GUTTER_OVERHANG`, `CORNER_GUTTER_NOTCH`)**:
+   - Strip all white outer webtoon margins flanking protruding black nameplates or centered speech bubbles (`>= 8px` top/bottom with pure-white left+right `5%` margins).
+   - Strip L-shaped rectangular single-side white corner gutter notches (`>= 12px` tall, `>= 10%` wide, flat edge width) flanking corner bubbles/caption boxes while preserving slanted diagonal manga frames.
 3. **No Standalone Void Bubbles**:
    - Speech or thought bubbles floating on a blank white/black background outside drawn artwork are **NOT** accepted as art panels. (Bubbles located *inside* a drawn panel are acceptable.)
 4. **No Scanlation Banners / Logos**:
@@ -25,7 +26,7 @@ Zero tolerance for visual garbage. Pure-white or pure-black art-free panels, sol
 5. **Clean Floating UI Overlays (`_win*`, `_chat*`, `_ui*`, `_alert*`, `_popout*`)**:
    - All 4 borders / rounded corners must be **100% intact** (never clipped).
    - Exterior corners must be **100% transparent** (`alpha == 0` via flood-fill, zero opaque white/black corners, zero attached background art/hair).
-   - Must be cropped **OUT** of the center `_art.png` so it never appears twice.
+   - Must be cropped **OUT** of the center `pXXX.png` so it never appears twice.
 
 ---
 

@@ -3,7 +3,8 @@
 ================================================================================
 
 1. STORYTELLING & NARRATION
-- Beat-by-beat third-person narration (NOT a high-level summary).
+- 0:00–0:45 HIGH-STAKES HOOK: Open cold in `0:00–0:08` with MC identity + immediate status clash, moral outrage, or handicap stakes (ZERO meta intros like "Today I bring you..."). Escalate into the first gripping confrontation by `0:45` at a brisk `~2.0–3.5s/panel` Hook pace (`~3–5 cuts / 10s`) using active conversational narration.
+- Beat-by-beat third-person narration (NOT a high-level summary) after the cold open; zero frozen static holds `> 6s`.
 - 100% canon-accurate to the source manhwa; never alter plot events or invent details.
 - Consistent character names and lore terminology across all chapters, long recaps, and Shorts.
 
@@ -13,13 +14,14 @@
 - Choose each panel's presentation intentionally by eye:
   1. **FULL-VIEW FIT ONLY (NO ZOOMED VERTICAL SCROLLING)**: Keep every continuous tall artwork unbroken AND display 100% of the entire panel all at once fitted inside `(1710, 966)` on `1920x1080` with gentle Ken Burns (`1.00 -> 1.04`) — NEVER zoom in and pan vertically (`pan_down`/`pan_up` disabled permanently).
   2. **90° Horizontal Rotation (`rotate_ccw` / `rotate_cw`)**: For sideways-drawn webtoon spreads, wide scenic landscapes, or wide action panoramas that read naturally as `16:9` horizontal — verify sky/gravity/heads are right-side-up, and never rotate upright character portraits sideways.
+  3. **FULL-BLEED IMPACT PANEL**: For a Tier-3 action climax or genuinely wide battle/crowd panel, rotate upright first if needed, then fit edge-to-edge `1920x1080` with ZERO blurred sidebars; keep faces, heads, and SFX text unclipped and cap at 1–2 per chapter.
 - Standalone speech or thought bubbles floating on a blank background outside a drawn art panel are NOT accepted as art panels. (Speech/thought bubbles located *inside* a drawn art panel are acceptable.)
 - Strip all white webtoon gutters, outer padding margins, scanlation banners/logos/URLs, and blank/pure-color slabs (not even a 3px sliver on any edge).
 - WHITE-GUTTER OVERHANG RULE: Strip all white outer webtoon margins flanking protruding black nameplates or speech bubbles so pure art panels have zero white sidebars.
 - HERO POP-OUT EXTENSIONS: Reserve transparent `_popout.png`/`_popout.webp` limb/weapon extensions strictly for 1–3 iconic Tier-2/3 character panels per chapter (ZERO generated background art).
 
 3. PURE ART CENTER PANELS, FLOATING OVERLAYS & LOCALIZED FX
-- When a UI/System/HUD/Chat window appears floating outside main art, extract it 100% intact (4 rounded borders unclipped, transparent exterior corners via flood-fill, zero attached art/hair), crop it OUT of `_art.png`, and float it in margins (`ch5`/`ch6`) strictly while narrated without covering character faces.
+- When a UI/System/HUD/Chat window appears floating outside main art, extract it 100% intact (4 rounded borders unclipped, transparent exterior corners via flood-fill, zero attached art/hair), crop it OUT of `pXXX.png`, and float it in margins (`ch5`/`ch6`) strictly while narrated without covering character faces.
 - NO generic full-screen procedural particle/VFX spam (`ch8` dust/dots disabled permanently).
 - Localized, subject-masked FX/motion (eye glow masked to iris, subtle hair/hand motion, directional slash/tracer aligned to drawn blade/fire path) is reserved ONLY for Impact Tier 2/3 panels within the anti-annoyance budget (max ~10–18% of panels).
 
@@ -30,10 +32,11 @@
 - Narrator voice: Kokoro `am_puck` (`1.10x` long recap, `1.14x` Shorts), 24kHz mono 16-bit, RMS leveled ~`0.107`.
 
 5. LONG RECAP FORMAT (1920x1080, 25fps H.264 + AAC)
-- Strict VSE channel Z-order:
-  ch1 = dark blurred ambient BG (`_soft.jpg`)
-  ch2 = soft drop shadow (`_shadow.png`)
-  ch3 = crisp center art panel (`_art.png`, full-view fit cleanly inside `(1710, 966)` with gentle Ken Burns `1.00 -> 1.04`)
+- NATIVE NON-DESTRUCTIVE VSE PIPELINE (`1 PNG/panel` — zero pre-baked `_soft.jpg` / `_shadow.png` disk bloat):
+  ch1 = duplicate of active `pXXX.png` scaled to cover `1920x1080`, plus a `GAUSSIAN_BLUR` effect strip (`input1` = that ch1 image; tune `size_x`/`size_y` until the BG is smoothly unreadable)
+  ch2 = one `ADJUSTMENT` strip carrying `BRIGHT_CONTRAST` (`bright ≈ -0.25`) so only the BG below dims to `~0.55–0.65` brightness
+  ch3 = crisp center art panel (`pXXX.png`, full-view fit cleanly inside `(1710, 966)`–`(1760, 1020)` with gentle Ken Burns `1.00 -> 1.04`) + native `COMPOSITOR` Drop Shadow Strip Modifier (`node_group` = one reusable blur + offset + alpha-over group)
+  - Blender 5.3 API: `scene.sequence_editor.strips` (not `.sequences`); `new_effect(type='GAUSSIAN_BLUR', input1=<ch1 strip>)` exposes `size_x`/`size_y`; `BRIGHT_CONTRAST` and `COMPOSITOR` are strip modifiers.
   ch4 = optional hero breakout pop-out (`_popout.png`/`_popout.webp`) or localized subject-masked FX
   ch5/ch6 = floating UI windows (System/Chat/Alert)
   ch11 = Narration VO
@@ -41,11 +44,12 @@
   ch14/ch15 = Seamless BGM bed (`vol = 0.037`, zero overlap)
 - Build all chapters sequentially into ONE master `.blend` file with `Video Editing` workspace active.
 
-6. VERTICAL SHORTS FORMAT (1080x1920, 25fps H.264 + AAC)
+6. VERTICAL SHORTS FORMAT (1080x1920, 25fps H.264 + AAC) & THUMBNAILS
 - ONE single full-screen `1080x1920` panel at a time, static `scale = 1.00`, NO cut faces/eyes/chins, NO split 2-panel layouts.
 - Subtitles: 1–2 words at a time (`#e7ff00`, thick black stroke + hard drop shadow, centered ~10% below center `offset_y = -192`), synced to exact spoken word timestamps via `faster-whisper`, ONE SINGLE FIXED FONT SIZE and FIXED typographic baseline.
 - Ending: Punchy cliffhanger question (e.g., "Will he survive?") — ZERO "watch full recap on our channel" CTA.
 - Cover thumbnail embedded at Frames 1–2 (`ch6`); NEVER put `#shorts` in a Short's Title (Description only).
+- High-CTR Thumbnails & Titles (`hook-thumbnail-playbook.md`): bright high-contrast visual readable in `0.5s`, instant status/power contrast, `1–3` neon `#FFEE00` outline words + bold yellow arrow (never covering faces), and `[Setup] + [Shocking Twist]` title with `3–5` ALL CAPS trigger words.
 
 7. MANDATORY VISUAL QA
 - Run `panel-hygiene-check`, `panel-continuity-check`, `impact-fx-sfx-director`, and `anti-slop-manhwa` one chapter at a time; visually inspect contact sheets AND rendered preview frames before moving on or rendering MP4.
