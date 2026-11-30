@@ -156,8 +156,10 @@ def render_slices(
                 y_rel = sy - y0
                 draw_dashed_hline(draw, ruler_width, ruler_width + stitched.width, y_rel, (255, 70, 70))
                 tag = f"SEAM {sy}"
-                draw.rectangle([(4, max(0, y_rel - 18)), (ruler_width - 3, y_rel - 2)], fill=(150, 25, 25))
-                draw.text((6, max(0, y_rel - 17)), tag, fill=(255, 255, 255), font=small_font)
+                box_y0 = y_rel - 18 if y_rel >= 18 else min(y_rel + 2, max(0, canvas_h - 16))
+                box_y1 = box_y0 + 16
+                draw.rectangle([(4, box_y0), (ruler_width - 3, box_y1)], fill=(150, 25, 25))
+                draw.text((6, box_y0 + 1), tag, fill=(255, 255, 255), font=small_font)
 
         slice_path = slices_dir / f"slice_{idx:03d}.jpg"
         canvas.save(slice_path, format="JPEG", quality=92)
