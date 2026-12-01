@@ -1,6 +1,8 @@
-# Native Blender 5.3+ VSE Pipeline (`1 PNG/Panel`, Zero Custom Plates)
+# [Blender VSE] Native Blender 5.3+ Compositing Guide (`1 PNG/Panel`, Zero Custom Plates)
 
-**NEVER** pre-bake `_soft.jpg` blurred background files or `_shadow.png` drop-shadow overlays onto disk. Store **one single clean cropped PNG per panel (`pXXX.png`)** and generate ambient blur, brightness control, and drop shadows non-destructively inside Blender `5.3+` VSE.
+> **Renderer Compatibility Note**: The implementation snippets below are specific to **`[Blender VSE]` (`5.3+`)**. Any other 2D compositor, NLE, or GPU pipeline (such as the **`manhwa-recap-render`** headless OpenGL ES + VAAPI/NVENC renderer or FFmpeg) that produces the same non-destructive 2D layout, Gaussian-blurred backdrop, drop shadow, monochrome history, FX, and audio sync is equally valid — especially for 5–12 hour / 100–200 chapter renders.
+
+**NEVER** pre-bake `_soft.jpg` blurred background files or `_shadow.png` drop-shadow overlays onto disk. Store **one single clean cropped PNG per panel (`pXXX.png`)** and generate ambient blur, brightness control, and drop shadows non-destructively at render/composition time.
 
 ---
 
